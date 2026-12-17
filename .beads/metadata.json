@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "RuoYi_Vue",
+  "project_id": "4820fd2f-62ef-43c4-bc1f-1df1937aba55"
+}

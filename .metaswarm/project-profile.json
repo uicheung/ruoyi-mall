@@ -1,0 +1,36 @@
+{
+  "metaswarm_version": "1.0.0",
+  "distribution": "plugin",
+  "installed_at": "2026-12-17T00:00:00Z",
+  "updated_at": "2026-12-17T00:00:00Z",
+  "detection": {
+    "language": "Java",
+    "framework": "Spring Boot 4.1 / Vue 3 (ruoyi-vue3/)",
+    "test_runner": "maven-surefire",
+    "linter": null,
+    "formatter": null,
+    "package_manager": "maven (backend) + npm (frontend)",
+    "type_checker": null,
+    "ci": "GitHub Actions (.github/)",
+    "git_hooks": "beads (.beads/hooks/)"
+  },
+  "choices": {
+    "coverage_threshold": 100,
+    "external_tools": false,
+    "visual_review": false,
+    "ci_pipeline": false,
+    "git_hooks": true
+  },
+  "commands": {
+    "test": "mvn test -f pom.xml",
+    "coverage": "mvn test jacoco:report -f pom.xml",
+    "lint": null,
+    "typecheck": null,
+    "format_check": null
+  },
+  "frontend": {
+    "dir": "ruoyi-vue3",
+    "test": "npm run build:prod --prefix ruoyi-vue3",
+    "package_manager": "npm"
+  }
+}

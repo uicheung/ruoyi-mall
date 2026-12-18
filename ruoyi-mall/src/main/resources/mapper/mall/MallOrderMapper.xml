@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.mall.mapper.MallOrderMapper">
+
+    <resultMap type="MallOrder" id="MallOrderResult">
+        <id     property="orderId"         column="order_id"         />
+        <result property="orderNo"         column="order_no"         />
+        <result property="memberId"        column="member_id"        />
+        <result property="totalAmount"     column="total_amount"     />
+        <result property="payAmount"       column="pay_amount"       />
+        <result property="receiverName"    column="receiver_name"    />
+        <result property="receiverPhone"   column="receiver_phone"   />
+        <result property="receiverAddress" column="receiver_address" />
+        <result property="status"          column="status"           />
+        <result property="payTime"         column="pay_time"         />
+        <result property="deliverTime"     column="deliver_time"     />
+        <result property="receiveTime"     column="receive_time"     />
+        <result property="closeTime"       column="close_time"       />
+        <result property="delFlag"         column="del_flag"         />
+        <result property="createBy"        column="create_by"        />
+        <result property="createTime"      column="create_time"      />
+        <result property="updateBy"        column="update_by"        />
+        <result property="updateTime"      column="update_time"      />
+        <result property="remark"          column="remark"           />
+    </resultMap>
+
+    <sql id="selectOrderVo">
+        select order_id, order_no, member_id, total_amount, pay_amount, receiver_name,
+               receiver_phone, receiver_address, status, pay_time, deliver_time, receive_time,
+               close_time, del_flag, create_by, create_time, update_by, update_time, remark
+        from mall_order
+    </sql>
+
+    <select id="selectOrderById" parameterType="Long" resultMap="MallOrderResult">
+        <include refid="selectOrderVo"/>
+        where order_id = #{orderId} and del_flag = '0'
+    </select>
+
+    <select id="selectMaxOrderId" resultType="Long">
+        select ifnull(max(order_id), 0) from mall_order
+    </select>
+
+    <select id="selectOrderList" parameterType="MallOrder" resultMap="MallOrderResult">
+        <include refid="selectOrderVo"/>
+        <where>
+            del_flag = '0'
+            <if test="memberId != null">
+                AND member_id = #{memberId}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+        </where>
+        order by order_id desc
+    </select>
+
+    <insert id="insertOrder" parameterType="MallOrder" useGeneratedKeys="true" keyProperty="orderId">
+        insert into mall_order(order_id, order_no, member_id, total_amount, pay_amount,
+                               receiver_name, receiver_phone, receiver_address, status,
+                               del_flag, create_by, create_time, remark)
+        values(#{orderId}, #{orderNo}, #{memberId}, #{totalAmount}, #{payAmount},
+               #{receiverName}, #{receiverPhone}, #{receiverAddress}, #{status},
+               '0', #{createBy}, sysdate(), #{remark})
+    </insert>
+
+    <!-- 保存订单全部可变字段：支付/发货/收货/售后状态落库 -->
+    <update id="updateOrder" parameterType="MallOrder">
+        update mall_order
+        <set>
+            status = #{status},
+            <if test="payTime != null">pay_time = #{payTime},</if>
+            <if test="deliverTime != null">deliver_time = #{deliverTime},</if>
+            <if test="receiveTime != null">receive_time = #{receiveTime},</if>
+            <if test="closeTime != null">close_time = #{closeTime},</if>
+            total_amount = #{totalAmount},
+            pay_amount = #{payAmount},
+            update_by = #{updateBy},
+            update_time = sysdate()
+        </set>
+        where order_id = #{orderId}
+    </update>
+
+    <update id="completeIfToReceive">
+        update mall_order
+           set status = #{completed}, receive_time = #{receiveTime}, update_time = sysdate()
+         where order_id = #{orderId} and status = #{toReceive}
+    </update>
+
+</mapper>

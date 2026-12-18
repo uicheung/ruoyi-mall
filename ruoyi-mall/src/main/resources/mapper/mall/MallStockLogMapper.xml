@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.mall.mapper.MallStockLogMapper">
+
+    <resultMap type="MallStockLog" id="MallStockLogResult">
+        <id     property="logId"          column="log_id"          />
+        <result property="productId"      column="product_id"      />
+        <result property="orderId"        column="order_id"        />
+        <result property="changeType"     column="change_type"     />
+        <result property="changeQuantity" column="change_quantity" />
+        <result property="beforeQuantity" column="before_quantity" />
+        <result property="afterQuantity"  column="after_quantity"  />
+        <result property="createBy"       column="create_by"       />
+        <result property="createTime"     column="create_time"     />
+        <result property="remark"         column="remark"          />
+    </resultMap>
+
+    <select id="selectLogList" parameterType="MallStockLog" resultMap="MallStockLogResult">
+        select log_id, product_id, order_id, change_type, change_quantity,
+               before_quantity, after_quantity, create_by, create_time, remark
+        from mall_stock_log
+        <where>
+            <if test="productId != null">
+                AND product_id = #{productId}
+            </if>
+            <if test="changeType != null and changeType != ''">
+                AND change_type = #{changeType}
+            </if>
+        </where>
+        order by log_id desc
+    </select>
+
+    <insert id="insertLog" parameterType="MallStockLog">
+        insert into mall_stock_log(product_id, order_id, change_type, change_quantity,
+                                   before_quantity, after_quantity, create_by, create_time, remark)
+        values(#{productId}, #{orderId}, #{changeType}, #{changeQuantity},
+               #{beforeQuantity}, #{afterQuantity}, #{createBy}, sysdate(), #{remark})
+    </insert>
+
+</mapper>

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.mall.mapper.MallStockMapper">
+
+    <resultMap type="MallStock" id="MallStockResult">
+        <id     property="stockId"    column="stock_id"    />
+        <result property="productId"  column="product_id"  />
+        <result property="quantity"   column="quantity"    />
+        <result property="version"    column="version"     />
+        <result property="updateTime" column="update_time" />
+    </resultMap>
+
+    <select id="selectStockByProductId" parameterType="Long" resultMap="MallStockResult">
+        select stock_id, product_id, quantity, version, update_time
+        from mall_stock where product_id = #{productId}
+    </select>
+
+    <select id="selectStockList" parameterType="MallStock" resultMap="MallStockResult">
+        select stock_id, product_id, quantity, version, update_time
+        from mall_stock
+        <where>
+            <if test="productId != null">
+                AND product_id = #{productId}
+            </if>
+        </where>
+        order by product_id asc
+    </select>
+
+    <insert id="insertStock" parameterType="MallStock">
+        insert into mall_stock(product_id, quantity, version, update_time)
+        values(#{productId}, #{quantity}, 0, sysdate())
+    </insert>
+
+    <!-- 防超卖核心：条件扣减，quantity>=qty 才成功，返回影响行数 -->
+    <update id="deduct">
+        update mall_stock
+           set quantity = quantity - #{qty}, version = version + 1, update_time = sysdate()
+         where product_id = #{productId} and quantity &gt;= #{qty}
+    </update>
+
+    <update id="refund">
+        update mall_stock
+           set quantity = quantity + #{qty}, version = version + 1, update_time = sysdate()
+         where product_id = #{productId}
+    </update>
+
+    <update id="adjust">
+        update mall_stock
+           set quantity = #{target}, version = version + 1, update_time = sysdate()
+         where product_id = #{productId}
+    </update>
+
+</mapper>

@@ -49,6 +49,8 @@ public class MallOrderAppController extends BaseController
     {
         long memberId = MallMemberContext.currentMemberId();
         TestEnv.OrderCreateBody createBody = new TestEnv.OrderCreateBody();
+        // addressId 优先：>0 时不采信前端三字段（防篡改），收货信息由 Service 按 id+memberId 查库权威获取
+        createBody.addressId = num(body.get("addressId"));
         createBody.receiverName = str(body, "receiverName");
         createBody.receiverPhone = str(body, "receiverPhone");
         createBody.receiverAddress = str(body, "receiverAddress");

@@ -1,6 +1,6 @@
 <template>
-  <div class="mall-h5">
-    <div class="mall-navbar">
+  <div class="mall-h5 song-scope">
+    <div class="mall-navbar song-nav">
       <span v-if="showBack" class="mall-navbar-back" @click="goBack">
         <el-icon><ArrowLeft /></el-icon>
       </span>
@@ -19,7 +19,9 @@
         :class="{ 'is-active': isActive(tab) }"
         @click="goTab(tab)"
       >
-        <el-icon class="mall-tabbar-icon"><component :is="tab.icon" /></el-icon>
+        <span class="mall-tab-icon-wrap" :class="{ 'is-active': isActive(tab) }">
+          <MallTabIcon class="mall-tabbar-icon" :name="tab.icon" :active="isActive(tab)" />
+        </span>
         <span>{{ tab.label }}</span>
       </div>
     </div>
@@ -29,8 +31,9 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ArrowLeft, House, Grid, ShoppingCart, List, User, Lock } from '@element-plus/icons-vue'
+import { ArrowLeft } from '@element-plus/icons-vue'
 import { getMemberToken } from '@/utils/memberAuth'
+import MallTabIcon from './MallTabIcon.vue'
 import '@/assets/styles/mall-h5.scss'
 
 const route = useRoute()
@@ -45,13 +48,13 @@ const showTabbar = computed(() => route.path !== '/m/login' && route.path !== '/
 const logged = computed(() => !!getMemberToken())
 
 const tabs = computed(() => [
-  { path: '/m/home', label: '首页', icon: House },
-  { path: '/m/category', label: '分类', icon: Grid },
-  { path: '/m/cart', label: '购物车', icon: ShoppingCart },
-  { path: '/m/orders', label: '订单', icon: List },
+  { path: '/m/home', label: '首页', icon: 'home' },
+  { path: '/m/category', label: '分类', icon: 'category' },
+  { path: '/m/cart', label: '购物车', icon: 'cart' },
+  { path: '/m/orders', label: '订单', icon: 'orders' },
   logged.value
-    ? { path: '/m/profile', label: '我的', icon: User }
-    : { path: '/m/login', label: '登录', icon: Lock }
+    ? { path: '/m/profile', label: '我的', icon: 'user' }
+    : { path: '/m/login', label: '登录', icon: 'lock' }
 ])
 
 const isActive = (tab) => route.path === tab.path || (tab.path === '/m/orders' && route.path.startsWith('/m/order'))

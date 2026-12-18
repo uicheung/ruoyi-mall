@@ -58,11 +58,13 @@ public class MallAftersaleAdminController extends BaseController
     @PreAuthorize("@ss.hasPermi('mall:aftersale:audit')")
     public AjaxResult approve(@PathVariable Long aftersaleId)
     {
+        AftersaleVO vo = readService.getAftersale(aftersaleId, null);
         aftersaleService.audit(aftersaleId, true);
         recordAudit(aftersaleId);
         Map<String, Object> data = new HashMap<>();
         data.put("status", MallStatusEnum.Aftersale.APPROVED);
-        data.put("msg", "已同意退货，库存已回退");
+        boolean onlyRefund = MallStatusEnum.Type.ONLY_REFUND.equals(vo.getType());
+        data.put("msg", onlyRefund ? "已同意仅退款，不涉及退货" : "已同意退货，库存已回退");
         return AjaxResult.success(data);
     }
 
@@ -70,11 +72,18 @@ public class MallAftersaleAdminController extends BaseController
     @PreAuthorize("@ss.hasPermi('mall:aftersale:audit')")
     public AjaxResult reject(@PathVariable Long aftersaleId)
     {
+        AftersaleVO before = readService.getAftersale(aftersaleId, null);
+        String type = before == null ? null : before.getType();
         aftersaleService.audit(aftersaleId, false);
         recordAudit(aftersaleId);
         Map<String, Object> data = new HashMap<>();
         data.put("status", MallStatusEnum.Aftersale.REJECTED);
-        data.put("msg", "已不同意退货");
+        String msg = "已不同意退款申请";
+        if (MallStatusEnum.Type.RETURN_REFUND.equals(type))
+        {
+            msg = "已拒绝退货退款，订单已恢复为已完成";
+        }
+        data.put("msg", msg);
         return AjaxResult.success(data);
     }
 

@@ -2,12 +2,17 @@ package com.ruoyi.mall.repository;
 
 import com.ruoyi.mall.redtest.TestEnv;
 
+import java.util.List;
+
 /**
  * 售后仓储抽象（生产版由 MyBatis Mapper 实现）。
  */
 public interface AftersaleRepository
 {
     TestEnv.Aftersale getAftersale(long aftersaleId);
+
+    /** 按订单查询未删除售后单（B3 防重复申请，del_flag='0'） */
+    List<TestEnv.Aftersale> selectByOrderId(long orderId);
 
     void saveAftersale(TestEnv.Aftersale aftersale);
 

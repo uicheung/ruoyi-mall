@@ -92,13 +92,21 @@ public final class TestEnv implements StockRepository, OrderRepository, Aftersal
         }
     }
 
-    /** 售后：status 0待审核 1同意 2不同意 */
+    /** 售后：status 0待审核 1同意 2不同意；refundStatus 0未退 1成功 2失败 */
     public static class Aftersale {
         public long aftersaleId;
         public long orderId;
         public long memberId;
         public String reason;
+        /** 退款类型 ONLY_REFUND仅退款 RETURN_REFUND退货退款 */
+        public String type = "RETURN_REFUND";
+        /** 退款金额（null 表示按订单实付全额） */
+        public String refundAmount;
+        /** 资金状态：0未退 1退款成功 2退款失败 */
+        public String refundStatus = "0";
         public String status = "0";
+        /** 删除标志：0存在 2删除（拒绝后软删，允许再次申请） */
+        public String delFlag = "0";
         public Aftersale() {}
         public Aftersale(long aftersaleId, long orderId, long memberId, String reason) {
             this.aftersaleId = aftersaleId;
@@ -138,6 +146,8 @@ public final class TestEnv implements StockRepository, OrderRepository, Aftersal
         public String receiverName = "张三";
         public String receiverPhone = "13800000000";
         public String receiverAddress = "深圳市南山区";
+        /** 结算页选地址：>0 时按 addressId+memberId 查址写快照（addressId 优先，忽略上方三字段） */
+        public long addressId;
         /** 生产版由 Controller 解析商品后回填的快照与金额 */
         public String totalAmount;
         public String payAmount;
@@ -147,9 +157,62 @@ public final class TestEnv implements StockRepository, OrderRepository, Aftersal
         }
     }
 
+    // ===== 收货地址模型与入参（design/address-backend.md §2 / red-test-report §4） =====
+
+    /** 收货地址：字段对应 mall_address 全列；isDefault/delFlag 用 String("0"/"1"/"2") 表达，与订单/售后域口径一致 */
+    public static class Address {
+        public long addressId;
+        public long memberId;
+        public String receiverName;
+        public String receiverPhone;
+        public String receiverAddress;
+        /** 是否默认："0"否 "1"是（测试反射兼容 boolean） */
+        public String isDefault = "0";
+        /** 删除标志："0"存在 "2"删除 */
+        public String delFlag = "0";
+        /** 创建时间：生产版为 Date，内存桩用 long 模拟创建顺序 */
+        public Object createTime;
+        public String updateTime;
+        public String remark;
+        public Address() {}
+    }
+
+    /** 新增地址入参（UI 契约：三字段 + 可选 isDefault） */
+    public static class AddressCreateBody {
+        public String receiverName;
+        public String receiverPhone;
+        public String receiverAddress;
+        public Boolean isDefault;
+        public AddressCreateBody() {}
+    }
+
+    /** 编辑地址入参（同新增） */
+    public static class AddressUpdateBody {
+        public String receiverName;
+        public String receiverPhone;
+        public String receiverAddress;
+        public Boolean isDefault;
+        public AddressUpdateBody() {}
+    }
+
+    /** 地址出参 VO（字段名与 UI 契约一致） */
+    public static class AddressVO {
+        public long addressId;
+        public String receiverName;
+        public String receiverPhone;
+        public String receiverAddress;
+        public Boolean isDefault;
+        public Object createTime;
+        public AddressVO() {}
+    }
+
     public static class AftersaleCreateBody {
         public long orderId;
         public String reason;
+        /** 退款类型 ONLY_REFUND / RETURN_REFUND，缺省 RETURN_REFUND（向后兼容） */
+        public String type;
+        /** 退款金额（null 表示按订单实付全额） */
+        public String refundAmount;
         public AftersaleCreateBody(long orderId, String reason) {
             this.orderId = orderId;
             this.reason = reason;
@@ -163,7 +226,11 @@ public final class TestEnv implements StockRepository, OrderRepository, Aftersal
     public final Map<Long, Aftersale> aftersales = new LinkedHashMap<>();
     public final Map<String, Member> membersByPhone = new LinkedHashMap<>();
     public final List<Member> memberList = new ArrayList<>();
+    /** 地址内存仓储（key=addressId），由 MallAddressService 内存模式读写 */
+    public final Map<Long, Address> addresses = new LinkedHashMap<>();
     public String globalSwitch = "SUCCESS";
+    /** 事务回滚测试开关：删除默认地址补位失败时置 true，Service 检测到即抛异常触发回滚 */
+    public boolean failNextRefill = false;
 
     // Redis 假实现：String + ZSet
     public final Map<String, String> redisStrings = new LinkedHashMap<>();
@@ -179,6 +246,16 @@ public final class TestEnv implements StockRepository, OrderRepository, Aftersal
     private long seqOrder = 1000L;
     private long seqAftersale = 3000L;
     private long seqMember = 1L;
+    private long seqAddress = 1L;
+
+    /** 取下一个地址ID（Service 内存模式调用）：跳过已被 seed 占用的 id */
+    public long nextAddressId() {
+        long candidate = ++seqAddress;
+        while (addresses.containsKey(candidate)) {
+            candidate = ++seqAddress;
+        }
+        return candidate;
+    }
 
     // ===== 播种与查询辅助 =====
     public TestEnv stock(long productId, int qty) {
@@ -329,6 +406,17 @@ public final class TestEnv implements StockRepository, OrderRepository, Aftersal
     @Override
     public Aftersale getAftersale(long aftersaleId) {
         return aftersales.get(aftersaleId);
+    }
+
+    @Override
+    public List<Aftersale> selectByOrderId(long orderId) {
+        List<Aftersale> result = new ArrayList<>();
+        for (Aftersale a : aftersales.values()) {
+            if (a.orderId == orderId && "0".equals(String.valueOf(a.delFlag))) {
+                result.add(a);
+            }
+        }
+        return result;
     }
 
     @Override

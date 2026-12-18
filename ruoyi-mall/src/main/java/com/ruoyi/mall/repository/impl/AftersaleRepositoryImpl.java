@@ -14,6 +14,9 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Repository;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * 售后仓储生产实现（MyBatis + Redis ZSet）。
  */
@@ -44,6 +47,17 @@ public class AftersaleRepositoryImpl implements AftersaleRepository
     }
 
     @Override
+    public List<TestEnv.Aftersale> selectByOrderId(long orderId)
+    {
+        List<TestEnv.Aftersale> result = new ArrayList<>();
+        for (MallAftersale e : aftersaleMapper.selectByOrderId(orderId))
+        {
+            result.add(toCarrier(e));
+        }
+        return result;
+    }
+
+    @Override
     public void saveAftersale(TestEnv.Aftersale aftersale)
     {
         if (aftersale == null) return;
@@ -54,11 +68,17 @@ public class AftersaleRepositoryImpl implements AftersaleRepository
             entity = new MallAftersale();
             entity.setAftersaleId(aftersale.aftersaleId);
             entity.setAftersaleNo("A" + aftersale.aftersaleId);
+            entity.setType("RETURN_REFUND");
+            entity.setRefundStatus("0");
         }
         entity.setOrderId(aftersale.orderId);
         entity.setMemberId(aftersale.memberId);
         if (aftersale.reason != null) entity.setReason(aftersale.reason);
+        if (aftersale.type != null) entity.setType(aftersale.type);
+        entity.setRefundAmount(aftersale.refundAmount == null ? null : new java.math.BigDecimal(aftersale.refundAmount));
+        if (aftersale.refundStatus != null) entity.setRefundStatus(aftersale.refundStatus);
         if (aftersale.status != null) entity.setStatus(aftersale.status);
+        if (aftersale.delFlag != null) entity.setDelFlag(aftersale.delFlag);
         entity.setUpdateTime(new java.util.Date());
         if (entity.getCreateTime() == null && aftersaleMapper.selectAftersaleById(aftersale.aftersaleId) == null)
         {
@@ -123,6 +143,10 @@ public class AftersaleRepositoryImpl implements AftersaleRepository
                 e.getMemberId() == null ? 0L : e.getMemberId(),
                 e.getReason());
         a.status = e.getStatus();
+        a.type = e.getType() == null ? "RETURN_REFUND" : e.getType();
+        a.refundAmount = e.getRefundAmount() == null ? null : e.getRefundAmount().toPlainString();
+        a.refundStatus = e.getRefundStatus() == null ? "0" : e.getRefundStatus();
+        a.delFlag = e.getDelFlag() == null ? "0" : e.getDelFlag();
         return a;
     }
 }

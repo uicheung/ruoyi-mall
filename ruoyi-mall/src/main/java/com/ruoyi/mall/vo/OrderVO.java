@@ -19,6 +19,10 @@ public class OrderVO
     private Date deliverTime;
     private Date receiveTime;
     private Date createTime;
+    /** 是否可申请售后（status=3 且窗口内且无未删除售后单） */
+    private Boolean afterSaleEligible;
+    /** 售后窗口时长（小时，读系统参数含默认1兜底） */
+    private Double afterSaleWindowHours;
     private List<ItemVO> items;
 
     public static class ItemVO
@@ -62,6 +66,10 @@ public class OrderVO
     public void setReceiveTime(Date receiveTime) { this.receiveTime = receiveTime; }
     public Date getCreateTime() { return createTime; }
     public void setCreateTime(Date createTime) { this.createTime = createTime; }
+    public Boolean getAfterSaleEligible() { return afterSaleEligible; }
+    public void setAfterSaleEligible(Boolean afterSaleEligible) { this.afterSaleEligible = afterSaleEligible; }
+    public Double getAfterSaleWindowHours() { return afterSaleWindowHours; }
+    public void setAfterSaleWindowHours(Double afterSaleWindowHours) { this.afterSaleWindowHours = afterSaleWindowHours; }
     public List<ItemVO> getItems() { return items; }
     public void setItems(List<ItemVO> items) { this.items = items; }
 }

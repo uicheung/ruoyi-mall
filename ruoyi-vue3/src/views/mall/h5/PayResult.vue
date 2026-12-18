@@ -3,7 +3,7 @@
     <div class="result-icon" :class="{ success: result.success, fail: !result.success }">
       <el-icon :size="46"><component :is="result.success ? CircleCheckFilled : CircleCloseFilled" /></el-icon>
     </div>
-    <div class="result-title">{{ result.success ? '支付成功' : '支付失败' }}</div>
+    <div class="result-title song-title">{{ result.success ? '支付成功' : '支付失败' }}</div>
     <div class="result-msg">{{ result.msg }}</div>
     <div v-if="!result.success && isStockShort" class="stock-alert">库存不足，订单已回滚，库存无变动，可重新支付。</div>
     <div class="result-status">订单状态：{{ statusMeta.label }}</div>
@@ -55,11 +55,11 @@ onMounted(() => {
 <style scoped>
 .result-page { text-align: center; padding: 50px 10px; }
 .result-icon { margin-bottom: 12px; }
-.result-icon.success { color: #67c23a; }
-.result-icon.fail { color: #f56c6c; }
-.result-title { font-size: 20px; font-weight: 600; }
-.result-msg { color: #666; font-size: 14px; margin-top: 8px; }
-.stock-alert { color: #f56c6c; background: #fef0f0; padding: 10px; border-radius: 6px; margin-top: 12px; font-size: 13px; }
-.result-status { color: #999; font-size: 13px; margin-top: 12px; }
+.result-icon.success { color: var(--song-success); }
+.result-icon.fail { color: var(--song-danger); }
+.result-title { font-family: var(--song-font-serif); color: var(--song-ink-dai); }
+.result-msg { color: var(--song-ink-soft); font-size: 14px; margin-top: 8px; }
+.stock-alert { color: var(--song-danger); background: var(--song-danger-soft); padding: 10px; border-radius: var(--song-radius-md); margin-top: 12px; font-size: 13px; }
+.result-status { color: var(--song-ink-muted); font-size: 13px; margin-top: 12px; }
 .result-actions { margin-top: 30px; display: flex; flex-direction: column; gap: 10px; max-width: 260px; margin-left: auto; margin-right: auto; }
 </style>

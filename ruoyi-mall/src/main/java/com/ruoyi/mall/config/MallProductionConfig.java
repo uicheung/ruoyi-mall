@@ -5,6 +5,7 @@ import com.ruoyi.mall.inventory.MallStockService;
 import com.ruoyi.mall.member.MallMemberService;
 import com.ruoyi.mall.order.AutoReceiveJob;
 import com.ruoyi.mall.order.MallOrderService;
+import com.ruoyi.mall.repository.AddressRepository;
 import com.ruoyi.mall.repository.AftersaleRepository;
 import com.ruoyi.mall.repository.MemberRepository;
 import com.ruoyi.mall.repository.OrderRepository;
@@ -34,9 +35,19 @@ public class MallProductionConfig
     public MallOrderService mallOrderService(OrderRepository orderRepository,
                                              StockRepository stockRepository,
                                              PaySwitchRepository paySwitchRepository,
-                                             MallStockService mallStockService)
+                                             MallStockService mallStockService,
+                                             AddressRepository addressRepository)
     {
-        return new MallOrderService(orderRepository, stockRepository, paySwitchRepository, clock, mallStockService);
+        MallOrderService service = new MallOrderService(orderRepository, stockRepository, paySwitchRepository, clock, mallStockService);
+        service.setAddressRepository(addressRepository);
+        return service;
+    }
+
+    /** 地址规则实现：显式注册，bean 名区分于 service.MallAddressService 的默认名，避免冲突 */
+    @Bean
+    public com.ruoyi.mall.address.MallAddressService mallAddressServiceCore(AddressRepository addressRepository)
+    {
+        return new com.ruoyi.mall.address.MallAddressService(addressRepository);
     }
 
     @Bean

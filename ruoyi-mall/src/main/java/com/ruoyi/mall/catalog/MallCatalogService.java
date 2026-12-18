@@ -39,22 +39,52 @@ public class MallCatalogService
         return categoryMapper.selectCategoryList(query);
     }
 
-    /** 用户端类目树：按 parent_id 组装（仅正常状态） */
+    /** 用户端类目列表：仅顶级类目（仅正常状态），兼容 parent_id 脏数据 */
     public List<MallCategory> categoryTree()
     {
         List<MallCategory> all = categoryMapper.selectCategoryAll();
-        return buildTree(all, 0L);
+        return buildTree(all);
     }
 
-    private List<MallCategory> buildTree(List<MallCategory> all, long parentId)
+    /**
+     * 筛选顶级类目，返回扁平列表（MallCategory 无 children 字段，前端按扁平列表消费）。
+     * 兼容存量脏数据：parent_id 为 null、0、指向自身或指向不存在类目的，均视为顶级；
+     * 若按规则筛不出任何顶级类目但存在正常类目（如互相引用的环），兜底返回全部类目，
+     * 保证有正常类目时接口不返回空数组。
+     */
+    private List<MallCategory> buildTree(List<MallCategory> all)
     {
-        List<MallCategory> children = new ArrayList<>();
+        if (all == null || all.isEmpty())
+        {
+            return new ArrayList<>();
+        }
+        java.util.Set<Long> ids = new java.util.HashSet<>();
         for (MallCategory c : all)
         {
-            long p = c.getParentId() == null ? 0L : c.getParentId();
-            if (p == parentId) children.add(c);
+            ids.add(c.getCategoryId());
         }
-        return children;
+        List<MallCategory> top = new ArrayList<>();
+        for (MallCategory c : all)
+        {
+            Long parentId = c.getParentId();
+            if (parentId == null || parentId == 0L
+                    || parentId.equals(c.getCategoryId())
+                    || !ids.contains(parentId))
+            {
+                top.add(c);
+            }
+        }
+        List<MallCategory> result = top.isEmpty() ? new ArrayList<>(all) : top;
+        result.sort((a, b) -> {
+            int byOrder = Integer.compare(
+                    a.getOrderNum() == null ? 0 : a.getOrderNum(),
+                    b.getOrderNum() == null ? 0 : b.getOrderNum());
+            if (byOrder != 0) return byOrder;
+            long aId = a.getCategoryId() == null ? 0L : a.getCategoryId();
+            long bId = b.getCategoryId() == null ? 0L : b.getCategoryId();
+            return Long.compare(aId, bId);
+        });
+        return result;
     }
 
     public MallCategory getCategory(Long categoryId)

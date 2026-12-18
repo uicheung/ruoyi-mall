@@ -1,6 +1,6 @@
 <template>
   <div class="auth-page">
-    <div class="auth-title">会员登录</div>
+    <div class="auth-title song-title">会员登录</div>
     <el-form ref="formRef" :model="form" :rules="rules" label-width="0" @keyup.enter="handleLogin">
       <el-form-item prop="phone">
         <el-input v-model="form.phone" placeholder="手机号" maxlength="11" />
@@ -9,7 +9,7 @@
         <el-input v-model="form.password" type="password" placeholder="密码" show-password />
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" style="width:100%" :loading="loading" @click="handleLogin">登 录</el-button>
+        <el-button type="primary" class="song-btn-primary" style="width:100%" :loading="loading" @click="handleLogin">登 录</el-button>
       </el-form-item>
     </el-form>
     <div class="auth-link">
@@ -54,8 +54,8 @@ function handleLogin() {
 </script>
 
 <style scoped>
-.auth-page { max-width: 360px; margin: 30px auto; background: #fff; padding: 24px 20px; border-radius: 10px; }
+.auth-page { max-width: 360px; margin: 30px auto; background: var(--song-bg-paper); background-image: var(--song-tex-glaze); padding: 24px 20px; border-radius: var(--song-radius-md); }
 .auth-title { text-align: center; font-size: 20px; font-weight: 600; margin-bottom: 24px; }
-.auth-link { text-align: center; font-size: 13px; color: #666; margin-top: 8px; }
-.auth-link a { color: #409eff; }
+.auth-link { text-align: center; font-size: 13px; color: var(--song-ink-soft); margin-top: 8px; }
+.auth-link a { color: var(--song-brand-celadon-deep); }
 </style>

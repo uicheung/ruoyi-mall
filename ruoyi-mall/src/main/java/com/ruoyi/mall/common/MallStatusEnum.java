@@ -37,6 +37,36 @@ public final class MallStatusEnum
         public static final String REJECTED = "2";
     }
 
+    /** 退款类型（权威契约唯一枚举）：ONLY_REFUND仅退款 RETURN_REFUND退货退款 */
+    public static final class Type
+    {
+        private Type()
+        {
+        }
+
+        public static final String ONLY_REFUND = "ONLY_REFUND";
+        public static final String RETURN_REFUND = "RETURN_REFUND";
+        /** 缺省兼容值：老客户端不传 type 时按退货退款处理 */
+        public static final String DEFAULT = RETURN_REFUND;
+
+        public static boolean isValid(String type)
+        {
+            return ONLY_REFUND.equals(type) || RETURN_REFUND.equals(type);
+        }
+    }
+
+    /** 退款资金状态：0未退款 1退款成功 2退款失败（订单 status 不新增） */
+    public static final class RefundStatus
+    {
+        private RefundStatus()
+        {
+        }
+
+        public static final String NONE = "0";
+        public static final String SUCCESS = "1";
+        public static final String FAILED = "2";
+    }
+
     /** 商品状态：0上架 1下架 */
     public static final class Product
     {

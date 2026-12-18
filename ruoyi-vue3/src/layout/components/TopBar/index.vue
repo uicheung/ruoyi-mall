@@ -67,20 +67,26 @@ onMounted(() => {
   float: left;
   height: 50px !important;
   line-height: 50px !important;
-  color: #303133 !important;
+  color: var(--aqua-text) !important;
   padding: 0 5px !important;
   margin: 0 10px !important;
 }
 
+.topbar-menu.el-menu--horizontal > .el-menu-item.is-active,
+.topbar-menu.el-menu--horizontal > .el-sub-menu.is-active .el-sub-menu__title {
+  color: var(--aqua-primary-deep) !important;
+  border-bottom: 2px solid var(--aqua-primary) !important;
+}
+
 .el-sub-menu.is-active .svg-icon, .el-menu-item.is-active .svg-icon + span, .el-sub-menu.is-active .svg-icon + span, .el-sub-menu.is-active .el-sub-menu__title span {
-  color: v-bind(theme);
+  color: var(--aqua-primary-deep) !important;
 }
 
 /* sub-menu item */
 .topbar-menu.el-menu--horizontal > .el-sub-menu .el-sub-menu__title {
   float: left;
   line-height: 50px !important;
-  color: #303133 !important;
+  color: var(--aqua-text) !important;
   margin: 0 15px -3px!important;
 }
 

@@ -1,6 +1,6 @@
 <template>
   <div class="pay-page">
-    <div class="pay-card">
+    <div class="pay-card song-card">
       <div class="pay-title">待支付订单</div>
       <div class="pay-row"><span>订单号</span><span>{{ order.orderNo }}</span></div>
       <div class="pay-row"><span>订单金额</span><span class="pay-amount">¥{{ order.totalAmount }}</span></div>
@@ -9,7 +9,7 @@
       </div>
     </div>
 
-    <div class="pay-card switch-card">
+    <div class="pay-card switch-card song-card">
       <div>
         <div class="switch-title">模拟支付结果</div>
         <div class="switch-tip">切换开关设置本次支付结果，仅用于测试</div>
@@ -22,7 +22,7 @@
       />
     </div>
 
-    <el-button type="primary" class="pay-btn" :loading="loading" @click="doPay">确认支付</el-button>
+    <el-button type="primary" class="pay-btn song-btn-primary" :loading="loading" @click="doPay">确认支付</el-button>
     <div class="pay-link" @click="$router.push('/m/order/' + orderId)">返回订单详情</div>
   </div>
 </template>
@@ -68,13 +68,13 @@ onMounted(load)
 
 <style scoped>
 .pay-page { padding: 4px; }
-.pay-card { background: #fff; padding: 16px; border-radius: 8px; margin-bottom: 10px; }
+.pay-card { background: var(--song-bg-paper); padding: 16px; border-radius: var(--song-radius-md); margin-bottom: 10px; }
 .pay-title { font-size: 15px; font-weight: 600; margin-bottom: 12px; }
 .pay-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; padding: 6px 0; }
-.pay-amount { color: #f56c6c; font-size: 20px; font-weight: 700; }
+.pay-amount { color: var(--song-ink-dai); font-size: 20px; font-weight: 700; }
 .switch-card { display: flex; align-items: center; justify-content: space-between; }
 .switch-title { font-size: 14px; font-weight: 600; }
-.switch-tip { font-size: 11px; color: #999; margin-top: 4px; }
+.switch-tip { font-size: 11px; color: var(--song-ink-muted); margin-top: 4px; }
 .pay-btn { width: 100%; }
-.pay-link { text-align: center; font-size: 13px; color: #409eff; margin-top: 14px; cursor: pointer; }
+.pay-link { text-align: center; font-size: 13px; color: var(--song-brand-celadon-deep); margin-top: 14px; cursor: pointer; }
 </style>

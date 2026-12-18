@@ -14,6 +14,9 @@
     <div class="quick-row" @click="$router.push('/m/cart')">
       <span>购物车</span><span class="arrow">›</span>
     </div>
+    <div class="quick-row" @click="$router.push('/m/address')">
+      <span>地址管理</span><span class="arrow">›</span>
+    </div>
 
     <el-button class="logout-btn" type="danger" plain @click="handleLogout">退出登录</el-button>
   </div>
@@ -52,11 +55,11 @@ onMounted(load)
 
 <style scoped>
 .profile-page { padding: 4px; }
-.profile-head { display: flex; align-items: center; gap: 14px; background: linear-gradient(90deg,#409eff,#79bbff); padding: 20px; border-radius: 10px; color: #fff; }
-.avatar { width: 56px; height: 56px; border-radius: 50%; background: rgba(255,255,255,.3); display: flex; align-items: center; justify-content: center; font-size: 24px; }
-.nick { font-size: 18px; font-weight: 600; }
+.profile-head { display: flex; align-items: center; gap: 14px; background-color: var(--song-ink-dai); background-image: var(--song-tex-dai); padding: 20px; border-radius: var(--song-radius-md); color: var(--song-bg-paper); }
+.avatar { width: 56px; height: 56px; border-radius: 50%; background: rgba(243,240,232,.25); box-shadow: var(--song-shadow-inset); display: flex; align-items: center; justify-content: center; font-size: 24px; }
+.nick { font-family: var(--song-font-serif); font-size: 18px; font-weight: 600; }
 .phone { font-size: 13px; opacity: .9; margin-top: 4px; }
-.quick-row { display: flex; align-items: center; justify-content: space-between; background: #fff; padding: 14px; margin-top: 10px; border-radius: 8px; font-size: 14px; cursor: pointer; }
-.arrow { color: #bbb; font-size: 18px; }
-.logout-btn { width: 100%; margin-top: 20px; }
+.quick-row { display: flex; align-items: center; justify-content: space-between; background: var(--song-bg-paper); padding: 14px; margin-top: 10px; border-radius: var(--song-radius-md); font-size: 14px; cursor: pointer; }
+.arrow { color: var(--song-ink-muted); font-size: 18px; }
+.logout-btn { width: 100%; margin-top: 20px; color: var(--song-bg-paper) }
 </style>

@@ -29,7 +29,16 @@
         <div class="order-ops" @click.stop>
           <el-button v-if="String(o.status) === '0'" type="primary" size="small" @click="goPay(o)">去支付</el-button>
           <el-button v-if="isInReceiveWindow(o)" size="small" @click="handleReceive(o)">确认收货</el-button>
-          <el-button v-if="isInReceiveWindow(o)" type="warning" size="small" @click="applyAftersale(o)">申请退货</el-button>
+          <template v-if="o.afterSaleEligible === true">
+            <el-button type="warning" size="small" @click="applyAftersale(o)">申请售后</el-button>
+          </template>
+          <template v-else-if="String(o.status) === '3'">
+            <el-tooltip content="已超出收货后售后申请时限" placement="top">
+              <span class="aftersale-disabled-wrap">
+                <el-button size="small" disabled aria-disabled="true">申请售后</el-button>
+              </span>
+            </el-tooltip>
+          </template>
         </div>
       </div>
     </div>
@@ -66,7 +75,9 @@ function goPay(o) { router.push('/m/pay/' + o.orderId) }
 function applyAftersale(o) { router.push('/m/aftersale/apply/' + o.orderId) }
 
 function handleReceive(o) {
-  ElMessageBox.confirm('确认已收到货？确认后订单完成，不可再申请退货。', '提示', { type: 'warning' }).then(() => {
+  const hours = o.afterSaleWindowHours
+  const windowTip = (hours != null && hours !== '') ? `收货后 ${hours} 小时内可申请售后` : '收货后可申请售后'
+  ElMessageBox.confirm(`确认已收到货？确认后订单完成，${windowTip}。`, '提示', { type: 'warning' }).then(() => {
     confirmReceive(o.orderId).then(() => {
       ElMessage.success('确认收货成功')
       load()
@@ -80,15 +91,17 @@ onMounted(load)
 <style scoped>
 .orders-page { padding: 4px; }
 .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; }
-.tab { white-space: nowrap; font-size: 13px; padding: 4px 10px; border-radius: 14px; background: #fff; color: #666; cursor: pointer; }
-.tab.active { background: #409eff; color: #fff; }
-.order-card { background: #fff; border-radius: 8px; padding: 12px; margin-bottom: 10px; }
+.tab { white-space: nowrap; font-size: 13px; padding: 4px 10px; border-radius: var(--song-radius-sm); background: var(--song-bg-paper); color: var(--song-ink-soft); cursor: pointer; }
+.tab.active { background: var(--song-ink-dai); color: var(--song-bg-paper); }
+.order-card { background: var(--song-bg-paper); border-radius: var(--song-radius-md); padding: 12px; margin-bottom: 10px; }
 .order-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-.order-no { font-size: 12px; color: #999; }
+.order-no { font-size: 12px; color: var(--song-ink-muted); }
 .order-item { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; }
 .item-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .order-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
-.order-amount { color: #f56c6c; font-weight: 700; }
-.order-time { font-size: 11px; color: #bbb; }
-.order-ops { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; border-top: 1px solid #f2f2f2; padding-top: 10px; }
+.order-amount { color: var(--song-ink-dai); font-weight: 700; }
+.order-time { font-size: 11px; color: var(--song-ink-muted); }
+.order-ops { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; border-top: 1px solid var(--song-divider); padding-top: 10px; }
+.aftersale-disabled-wrap { display: inline-block; }
+.aftersale-disabled-wrap :deep(.el-button.is-disabled) { color: var(--song-ink-muted); opacity: 0.7; }
 </style>

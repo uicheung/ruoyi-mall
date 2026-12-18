@@ -1,9 +1,11 @@
 package com.ruoyi.mall.service;
 
 import com.ruoyi.mall.common.MallException;
+import com.ruoyi.mall.common.MallStatusEnum;
 import com.ruoyi.mall.domain.*;
 import com.ruoyi.mall.mapper.*;
 import com.ruoyi.mall.vo.*;
+import org.apache.commons.lang3.math.NumberUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -24,6 +26,10 @@ public class MallReadService
     @Autowired private MallStockMapper stockMapper;
     @Autowired private MallStockLogMapper stockLogMapper;
     @Autowired private MallProductMapper productMapper;
+    @Autowired(required = false) private com.ruoyi.system.service.ISysConfigService configService;
+
+    /** 售后窗口配置键（小时） */
+    private static final String AFTER_SALE_CONFIG_KEY = "after.sales.processing.time";
 
     // ===== 订单 =====
     public List<OrderVO> listOrders(Long memberId, String status)
@@ -72,7 +78,37 @@ public class MallReadService
             items.add(iv);
         }
         vo.setItems(items);
+        // B5 窗口下发：时长读系统参数（默认1兜底），可申请=已完成且窗口内且无未删除售后单
+        double hours = windowHours();
+        vo.setAfterSaleWindowHours(hours);
+        boolean eligible = false;
+        if (MallStatusEnum.Order.COMPLETED.equals(o.getStatus()) && o.getReceiveTime() != null)
+        {
+            long elapsedSec = (System.currentTimeMillis() - o.getReceiveTime().getTime()) / 1000L;
+            boolean withinWindow = elapsedSec < (long) (hours * 3600L);
+            boolean noAftersale = aftersaleMapper.selectByOrderId(o.getOrderId()).isEmpty();
+            eligible = withinWindow && noAftersale;
+        }
+        vo.setAfterSaleEligible(eligible);
         return vo;
+    }
+
+    private double windowHours()
+    {
+        String v = null;
+        if (configService != null)
+        {
+            try
+            {
+                v = configService.selectConfigByKey(AFTER_SALE_CONFIG_KEY);
+            }
+            catch (Exception ignored)
+            {
+                // 参数读取失败走默认1小时
+            }
+        }
+        double hours = NumberUtils.toDouble(v, 1.0);
+        return hours <= 0 ? 1.0 : hours;
     }
 
     /** 用户端支付响应需要 orderNo/totalAmount，读取归属订单 */
@@ -119,6 +155,9 @@ public class MallReadService
         vo.setOrderId(a.getOrderId());
         vo.setMemberId(a.getMemberId());
         vo.setReason(a.getReason());
+        vo.setType(a.getType());
+        vo.setRefundAmount(a.getRefundAmount());
+        vo.setRefundStatus(a.getRefundStatus());
         vo.setStatus(a.getStatus());
         vo.setAuditBy(a.getAuditBy());
         vo.setAuditTime(a.getAuditTime());

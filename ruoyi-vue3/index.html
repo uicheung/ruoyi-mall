@@ -20,8 +20,8 @@
 
     .chromeframe {
       margin: 0.2em 0;
-      background: #ccc;
-      color: #000;
+      background: #E2F4F7;
+      color: #397F8A;
       padding: 0.2em 0;
     }
 
@@ -32,6 +32,7 @@
       width: 100%;
       height: 100%;
       z-index: 999999;
+      background: linear-gradient(135deg, #F7FCFD 0%, #EDF7F9 50%, #E2F4F7 100%);
     }
 
     #loader {
@@ -43,8 +44,9 @@
       height: 150px;
       margin: -75px 0 0 -75px;
       border-radius: 50%;
-      border: 3px solid transparent;
-      border-top-color: #FFF;
+      border: 3px solid rgba(140, 205, 217, 0.25);
+      border-top-color: #68B8C8;
+      box-shadow: 0 0 24px rgba(104, 184, 200, 0.18), inset 0 0 18px rgba(255, 255, 255, 0.6);
       -webkit-animation: spin 2s linear infinite;
       -ms-animation: spin 2s linear infinite;
       -moz-animation: spin 2s linear infinite;
@@ -62,7 +64,7 @@
       bottom: 5px;
       border-radius: 50%;
       border: 3px solid transparent;
-      border-top-color: #FFF;
+      border-top-color: #8CCDD9;
       -webkit-animation: spin 3s linear infinite;
       -moz-animation: spin 3s linear infinite;
       -o-animation: spin 3s linear infinite;
@@ -79,7 +81,7 @@
       bottom: 15px;
       border-radius: 50%;
       border: 3px solid transparent;
-      border-top-color: #FFF;
+      border-top-color: #B9E4D8;
       -moz-animation: spin 1.5s linear infinite;
       -o-animation: spin 1.5s linear infinite;
       -ms-animation: spin 1.5s linear infinite;
@@ -122,7 +124,7 @@
       top: 0;
       width: 51%;
       height: 100%;
-      background: #7171C6;
+      background: linear-gradient(135deg, #F7FCFD 0%, #E2F4F7 100%);
       z-index: 1000;
       -webkit-transform: translateX(0);
       -ms-transform: translateX(0);
@@ -174,13 +176,15 @@
     }
 
     .no-js h1 {
-      color: #222222;
+      color: #397F8A;
     }
 
     #loader-wrapper .load_title {
-      font-family: 'Open Sans';
-      color: #FFF;
+      font-family: Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      color: #397F8A;
       font-size: 19px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
       width: 100%;
       text-align: center;
       z-index: 9999999999999;
@@ -191,11 +195,14 @@
     }
 
     #loader-wrapper .load_title span {
-      font-weight: normal;
-      font-style: italic;
-      font-size: 13px;
-      color: #FFF;
-      opacity: 0.5;
+      display: block;
+      font-weight: 400;
+      font-style: normal;
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      color: #68B8C8;
+      opacity: 0.75;
+      margin-top: 4px;
     }
   </style>
 </head>
@@ -206,7 +213,7 @@
       <div id="loader"></div>
       <div class="loader-section section-left"></div>
       <div class="loader-section section-right"></div>
-      <div class="load_title">正在加载系统资源，请耐心等待</div>
+      <div class="load_title">正在加载系统资源，请耐心等待<span>AQUA SUMMER · 夏日冰透</span></div>
     </div>
   </div>
   <script type="module" src="/src/main.js"></script>

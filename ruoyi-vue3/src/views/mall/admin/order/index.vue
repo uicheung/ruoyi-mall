@@ -27,13 +27,21 @@
           <el-tag :type="statusMeta(row.status).type" size="small">{{ statusMeta(row.status).label }}</el-tag>
         </template>
       </el-table-column>
+      <el-table-column label="退款结果" width="130">
+        <template #default="{ row }">
+          <el-tag v-if="refundMeta(row.orderId).value === '1'" type="success" size="small">已退款</el-tag>
+          <el-tag v-else-if="refundMeta(row.orderId).value === '2'" type="danger" size="small">退款失败</el-tag>
+          <span v-else-if="String(row.status) === '3'">已完成（未退款）</span>
+          <span v-else>-</span>
+        </template>
+      </el-table-column>
       <el-table-column label="收货人" prop="receiverName" width="100" />
       <el-table-column label="下单时间" prop="createTime" width="160" />
       <el-table-column label="操作" align="center" min-width="220">
         <template #default="{ row }">
           <el-button link type="primary" @click="openDetail(row)">详情</el-button>
           <el-button v-if="String(row.status) === '1'" link type="success" @click="doDeliver(row)">发货</el-button>
-          <el-button v-if="String(row.status) === '4'" link type="warning" @click="openAudit(row)">审核退货</el-button>
+          <el-button v-if="canAudit(row)" link type="warning" @click="openAudit(row)">审核售后</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -82,13 +90,32 @@ const current = ref({})
 const auditOpen = ref(false)
 const auditOrder = ref({})
 const currentAftersale = ref({})
+const aftersaleByOrder = ref({})
 
 const statusMeta = (s) => ORDER_STATUS[s] || { label: String(s), type: 'info' }
 
+// 退款结果按售后单 refundStatus 判定，不凭订单 status=3 单一判断
+const refundMeta = (orderId) => ({ value: String(aftersaleByOrder.value[orderId]?.refundStatus ?? 0) })
+// 有待审核售后单(status=0)即可审核（含仅退款订单 status 仍为 3 的场景）；地图未加载时保留 status=4 兜底
+const canAudit = (row) => {
+  const a = aftersaleByOrder.value[row.orderId]
+  if (a) return String(a.status) === '0'
+  return String(row.status) === '4'
+}
+
 function getList() {
   loading.value = true
+  loadAftersaleMap()
   listOrders(queryParams).then(res => { list.value = res.rows || []; total.value = res.total || 0 })
     .finally(() => { loading.value = false })
+}
+
+function loadAftersaleMap() {
+  listAftersales({ pageNum: 1, pageSize: 500 }).then(res => {
+    const map = {}
+    ;(res.rows || []).forEach(a => { map[a.orderId] = a })
+    aftersaleByOrder.value = map
+  }).catch(() => {})
 }
 function handleQuery() { queryParams.pageNum = 1; getList() }
 function resetQuery() { queryParams.orderNo = ''; queryParams.memberId = ''; queryParams.status = ''; handleQuery() }
@@ -108,7 +135,7 @@ function openAudit(row) {
   getOrder(row.orderId).then(res => { auditOrder.value = res || {} }).catch(() => {})
   listAftersales({ pageNum: 1, pageSize: 100 }).then(res => {
     const found = (res.rows || []).find(a => String(a.orderId) === String(row.orderId))
-    currentAftersale.value = found || { orderId: row.orderId, aftersaleNo: '-', reason: '（未找到退货申请记录）' }
+    currentAftersale.value = found || { orderId: row.orderId, aftersaleNo: '-', reason: '（未找到售后申请记录）' }
     auditOpen.value = true
   }).catch(() => {})
 }

@@ -101,9 +101,12 @@ public class OrderRepositoryImpl implements OrderRepository
                 MallOrderItem e = new MallOrderItem();
                 e.setOrderId(order.orderId);
                 e.setProductId(item.productId);
+                // 设计 §3.3：仅非 null 才写；但 mall_order_item.price 为 NOT NULL 且 DDL 无默认值，
+                // 不写/写 null 会导致 insert 失败，故 null 时保留 BigDecimal.ZERO 兜底（非 null 写入无问题）。
                 e.setPrice(item.price == null ? BigDecimal.ZERO : new BigDecimal(item.price));
                 e.setQuantity(item.quantity);
-                e.setProductName(item.productName == null ? "" : item.productName);
+                // 设计 §3.3：仅非 null 才写；product_name 列允许 null，null 时不主动写空串。
+                if (item.productName != null) e.setProductName(item.productName);
                 itemMapper.insertItem(e);
             }
         }

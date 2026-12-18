@@ -65,7 +65,9 @@ export const constantRoutes = [
       { path: 'pay-result/:orderId', component: () => import('@/views/mall/h5/PayResult.vue'), name: 'MallPayResult', meta: { title: '支付结果', requiresMember: true } },
       { path: 'orders', component: () => import('@/views/mall/h5/Orders.vue'), name: 'MallOrders', meta: { title: '我的订单', requiresMember: true } },
       { path: 'order/:id', component: () => import('@/views/mall/h5/OrderDetail.vue'), name: 'MallOrderDetail', meta: { title: '订单详情', requiresMember: true } },
-      { path: 'aftersale/apply/:orderId', component: () => import('@/views/mall/h5/AftersaleApply.vue'), name: 'MallAftersaleApply', meta: { title: '申请退货', requiresMember: true } },
+      { path: 'aftersale/apply/:orderId', component: () => import('@/views/mall/h5/AftersaleApply.vue'), name: 'MallAftersaleApply', meta: { title: '申请售后', requiresMember: true } },
+      { path: 'address', component: () => import('@/views/mall/h5/AddressList.vue'), name: 'MallAddress', meta: { title: '收货地址', requiresMember: true } },
+      { path: 'address/edit/:id?', component: () => import('@/views/mall/h5/AddressEdit.vue'), name: 'MallAddressEdit', meta: { title: '编辑地址', requiresMember: true } },
       { path: 'profile', component: () => import('@/views/mall/h5/Profile.vue'), name: 'MallProfile', meta: { title: '我的', requiresMember: true } }
     ]
   },

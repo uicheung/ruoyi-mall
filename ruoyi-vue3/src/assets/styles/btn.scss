@@ -13,12 +13,13 @@
   }
 }
 
+/* AQUA SUMMER：蓝色系按钮改用清透湖蓝 / 冰川蓝（替代默认深蓝 $blue / $light-blue） */
 .blue-btn {
-  @include colorBtn($blue)
+  @include colorBtn(var(--aqua-primary))
 }
 
 .light-blue-btn {
-  @include colorBtn($light-blue)
+  @include colorBtn(var(--aqua-primary-ice))
 }
 
 .red-btn {

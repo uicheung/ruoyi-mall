@@ -12,6 +12,12 @@ public class MallAftersale
     private Long orderId;
     private Long memberId;
     private String reason;
+    /** 退款类型：ONLY_REFUND仅退款 RETURN_REFUND退货退款 */
+    private String type;
+    /** 退款金额（null 表示按订单实付全额） */
+    private java.math.BigDecimal refundAmount;
+    /** 资金状态：0未退款 1退款成功 2退款失败 */
+    private String refundStatus;
     /** 状态：0待审核 1同意 2不同意 */
     private String status;
     private String auditBy;
@@ -69,6 +75,36 @@ public class MallAftersale
     public void setReason(String reason)
     {
         this.reason = reason;
+    }
+
+    public String getType()
+    {
+        return type;
+    }
+
+    public void setType(String type)
+    {
+        this.type = type;
+    }
+
+    public java.math.BigDecimal getRefundAmount()
+    {
+        return refundAmount;
+    }
+
+    public void setRefundAmount(java.math.BigDecimal refundAmount)
+    {
+        this.refundAmount = refundAmount;
+    }
+
+    public String getRefundStatus()
+    {
+        return refundStatus;
+    }
+
+    public void setRefundStatus(String refundStatus)
+    {
+        this.refundStatus = refundStatus;
     }
 
     public String getStatus()

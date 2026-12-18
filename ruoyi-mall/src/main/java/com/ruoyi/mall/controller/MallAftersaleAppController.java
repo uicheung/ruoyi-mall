@@ -41,6 +41,8 @@ public class MallAftersaleAppController extends BaseController
                 ? ((Number) body.get("orderId")).longValue() : Long.parseLong(String.valueOf(body.get("orderId")));
         String reason = body.get("reason") == null ? null : body.get("reason").toString();
         TestEnv.AftersaleCreateBody req = new TestEnv.AftersaleCreateBody(orderId, reason);
+        if (body.get("type") != null) req.type = body.get("type").toString();
+        if (body.get("refundAmount") != null) req.refundAmount = body.get("refundAmount").toString();
         long id = aftersaleService.applyReturn(req, memberId);
         AftersaleVO vo = readService.getAftersale(id, memberId);
         Map<String, Object> data = new HashMap<>();

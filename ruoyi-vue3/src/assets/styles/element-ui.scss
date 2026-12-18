@@ -1,5 +1,186 @@
 // cover some element-ui styles
+// AQUA SUMMER：Element Plus 默认元素定制（主色 / checkbox / image 空图 / 高频组件）
 
+/* ---------------------------------------------------------------------------
+ * 1. 全局主色梯度（覆盖 Element Plus 默认蓝 #409EFF → 清透湖蓝 #68B8C8）
+ * ------------------------------------------------------------------------ */
+:root {
+  --el-color-primary: #68B8C8;
+  --el-color-primary-light-3: #9AD4DC;
+  --el-color-primary-light-5: #BFE3E8;
+  --el-color-primary-light-7: #DFF0F2;
+  --el-color-primary-light-8: #EEF7F8;
+  --el-color-primary-light-9: #F7FCFD;
+  --el-color-primary-dark-2: #397F8A;
+  --el-border-radius-base: 8px;
+  --el-border-radius-small: 6px;
+  --el-border-radius-round: 20px;
+  --el-color-success: #7FC9B4;
+  --el-color-warning: #E8B96A;
+  --el-color-danger: #D98A8A;
+  --el-color-info: #84969A;
+  --el-border-color: #DCE9EC;
+  --el-border-color-light: #E7F1F4;
+  --el-border-color-lighter: #EFF7F9;
+  --el-text-color-regular: #5C7E85;
+  --el-text-color-secondary: #84969A;
+  --el-text-color-placeholder: #A7BCC1;
+}
+
+html.dark {
+  --el-color-primary: #4E9AA6;
+  --el-color-primary-light-3: #3C7C87;
+  --el-color-primary-light-5: #2F636D;
+  --el-color-primary-light-7: #274A52;
+  --el-color-primary-light-8: #233F46;
+  --el-color-primary-light-9: #1E353B;
+  --el-color-primary-dark-2: #7FC2CC;
+  --el-border-color: #2C4A52;
+  --el-border-color-light: #24424A;
+  --el-border-color-lighter: #1E353B;
+}
+
+/* ---------------------------------------------------------------------------
+ * 2. el-checkbox：未选中浅冰蓝边框 / 选中湖蓝填充+白勾 / 半选 / hover / 禁用
+ * ------------------------------------------------------------------------ */
+.el-checkbox__inner {
+  background-color: #ffffff;
+  border: 1px solid #8CCDD9;
+  border-radius: 4px;
+  transition: border-color 0.2s var(--aqua-ease, ease), background-color 0.2s var(--aqua-ease, ease), box-shadow 0.2s var(--aqua-ease, ease);
+}
+.el-checkbox:not(.is-disabled):hover .el-checkbox__inner {
+  border-color: #397F8A;
+}
+.el-checkbox__input.is-focus:not(.is-checked) .el-checkbox__inner {
+  border-color: #68B8C8;
+  box-shadow: 0 0 0 2px rgba(104, 184, 200, 0.18);
+}
+.el-checkbox__input.is-checked .el-checkbox__inner,
+.el-checkbox__input.is-indeterminate .el-checkbox__inner {
+  background-color: #68B8C8;
+  border-color: #68B8C8;
+}
+.el-checkbox__input.is-checked .el-checkbox__inner::after {
+  border-color: #ffffff;
+  transform: rotate(45deg) scale(1);
+}
+.el-checkbox__input.is-indeterminate .el-checkbox__inner::before {
+  background-color: #ffffff;
+}
+.el-checkbox__input.is-disabled .el-checkbox__inner {
+  background-color: #EDF7F9;
+  border-color: #C9E0E5;
+}
+.el-checkbox__input.is-disabled.is-checked .el-checkbox__inner {
+  background-color: #BFE3E8;
+  border-color: #BFE3E8;
+}
+.el-checkbox__input.is-disabled.is-checked .el-checkbox__inner::after {
+  border-color: #ffffff;
+}
+.el-checkbox__label {
+  color: var(--aqua-text-regular, #5C7E85);
+}
+html.dark {
+  .el-checkbox__inner { background-color: #1E353B; border-color: #4E9AA6; }
+  .el-checkbox__input.is-checked .el-checkbox__inner,
+  .el-checkbox__input.is-indeterminate .el-checkbox__inner { background-color: #4E9AA6; border-color: #4E9AA6; }
+  .el-checkbox__input.is-disabled .el-checkbox__inner { background-color: #24424A; border-color: #2F636D; }
+}
+
+/* ---------------------------------------------------------------------------
+ * 3. el-image 空图兜底（组件化方案见 AquaImageEmpty.vue，用 #error 插槽复用）
+ * ------------------------------------------------------------------------ */
+.el-image__error {
+  background: linear-gradient(135deg, #EDF7F9 0%, #E2F4F7 100%);
+  color: #68B8C8;
+}
+
+/* ---------------------------------------------------------------------------
+ * 4. 高频组件：按钮 / 输入框 / 卡片 / 标签 / 弹窗 / 表格
+ * ------------------------------------------------------------------------ */
+.el-button {
+  border-radius: var(--el-border-radius-base);
+  font-weight: 500;
+}
+.el-button--primary:not(.is-plain):not(.is-text) {
+  box-shadow: 0 2px 8px rgba(104, 184, 200, 0.22);
+}
+.el-input__wrapper {
+  border-radius: var(--el-border-radius-base);
+  background-color: #ffffff;
+  box-shadow: 0 0 0 1px #DCE9EC inset;
+}
+.el-input__wrapper:hover {
+  box-shadow: 0 0 0 1px #9AD4DC inset;
+}
+.el-input__wrapper.is-focus {
+  box-shadow: 0 0 0 1px #68B8C8 inset, 0 0 0 3px rgba(104, 184, 200, 0.16);
+}
+.el-textarea__inner {
+  border-radius: var(--el-border-radius-base);
+  box-shadow: 0 0 0 1px #DCE9EC inset;
+}
+.el-textarea__inner:focus {
+  box-shadow: 0 0 0 1px #68B8C8 inset, 0 0 0 3px rgba(104, 184, 200, 0.16);
+}
+.el-card {
+  border-radius: 16px;
+  border-color: #E2F0F3;
+  box-shadow: 0 6px 20px rgba(57, 127, 138, 0.08) !important;
+}
+.el-tag {
+  border-radius: 12px;
+  border-color: #DCE9EC;
+}
+.el-dialog,
+.el-drawer {
+  border-radius: 16px;
+}
+.el-dialog {
+  box-shadow: 0 14px 38px rgba(57, 127, 138, 0.16);
+}
+.el-table {
+  --el-table-header-bg-color: #EDF7F9;
+  --el-table-row-hover-bg-color: #F5FBFC;
+  --el-table-border-color: #E2F0F3;
+}
+html.dark {
+  .el-input__wrapper { background-color: #1E353B; box-shadow: 0 0 0 1px #2C4A52 inset; }
+  .el-input__wrapper.is-focus { box-shadow: 0 0 0 1px #4E9AA6 inset, 0 0 0 3px rgba(78, 154, 166, 0.2); }
+  .el-card { border-color: #2C4A52; }
+}
+
+/* ---------------------------------------------------------------------------
+ * 4b. 加载骨架：冰蓝微光（AQUA SUMMER，替换 Element Plus 默认灰）
+ * ------------------------------------------------------------------------ */
+@keyframes aqua-skeleton-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.el-skeleton__item {
+  background: linear-gradient(
+    90deg,
+    var(--aqua-bg-region) 25%,
+    var(--aqua-mint-light) 37%,
+    var(--aqua-bg-region) 63%
+  ) !important;
+  background-size: 400% 100% !important;
+  animation: aqua-skeleton-shimmer 1.4s ease-in-out infinite;
+}
+html.dark .el-skeleton__item {
+  background: linear-gradient(
+    90deg,
+    #1E353B 25%,
+    #2C4A52 37%,
+    #1E353B 63%
+  ) !important;
+}
+
+/* ---------------------------------------------------------------------------
+ * 5. 保留原有兼容修复
+ * ------------------------------------------------------------------------ */
 .el-breadcrumb__inner,
 .el-breadcrumb__inner a {
   font-weight: 400 !important;

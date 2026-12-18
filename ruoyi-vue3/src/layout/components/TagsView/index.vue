@@ -143,9 +143,11 @@ function isActive(r) {
 
 function tagActiveStyle(tag) {
   if (!isActive(tag) || tagsViewStyle.value !== 'card') return {}
+  // AQUA SUMMER：卡片模式激活页签使用湖蓝淡底 + 深海蓝绿字 + 湖蓝边框（不跟随默认蓝主题）
   return {
-    'background-color': theme.value,
-    'border-color': theme.value
+    'background-color': 'var(--aqua-mint-light)',
+    'border-color': 'var(--aqua-primary)',
+    'color': 'var(--aqua-primary-deep)'
   }
 }
 
@@ -375,18 +377,18 @@ $tags-bar-height: 34px;
 .tags-view-container {
   height: $tags-bar-height;
   width: 100%;
-  background: var(--tags-bg, #fff);
-  border-bottom: 1px solid var(--tags-item-border, #d8dce5);
+  background: var(--tags-bg, var(--aqua-bg-page));
+  border-bottom: 1px solid var(--tags-item-border, var(--aqua-border));
   display: flex;
   align-items: center;
   overflow: hidden;
 
   $btn-width: 28px;
-  $btn-color: #71717a;
-  $btn-hover-bg: #f0f2f5;
-  $btn-hover-color: #303133;
-  $btn-disabled-color: #c0c4cc;
-  $divider: 1px solid var(--tags-item-border, #d8dce5);
+  $btn-color: var(--aqua-text-muted);
+  $btn-hover-bg: var(--aqua-mint-light);
+  $btn-hover-color: var(--aqua-primary-deep);
+  $btn-disabled-color: var(--aqua-border-strong);
+  $divider: 1px solid var(--aqua-border);
 
   .tags-nav-btn {
     flex-shrink: 0;
@@ -427,9 +429,9 @@ $tags-bar-height: 34px;
       cursor: pointer;
       height: 26px;
       line-height: 26px;
-      border: 1px solid var(--tags-item-border, #d8dce5);
-      color: var(--tags-item-text, #495060);
-      background: var(--tags-item-bg, #fff);
+      border: 1px solid var(--tags-item-border, var(--aqua-border));
+      color: var(--tags-item-text, var(--aqua-text-soft));
+      background: var(--tags-item-bg, var(--aqua-glass));
       padding: 0 8px;
       font-size: 12px;
       margin-left: 5px;
@@ -444,13 +446,16 @@ $tags-bar-height: 34px;
   }
 
   &:not(.tags-view-container--chrome) .tags-view-wrapper .tags-view-item.active {
-    background-color: #42b983;
-    color: #fff;
-    border-color: #42b983;
+    background-color: var(--aqua-mint-light);
+    color: var(--aqua-primary-deep);
+    border-color: var(--aqua-primary-ice);
+
+    // 湖蓝指示条（顶部 2px）
+    box-shadow: inset 0 2px 0 0 var(--aqua-primary);
 
     &::before {
       content: '';
-      background: #fff;
+      background: var(--aqua-primary);
       display: inline-block;
       width: 8px;
       height: 8px;
@@ -519,7 +524,7 @@ $tags-bar-height: 34px;
   }
 
   &.tags-view-container--chrome {
-    --chrome-strip-bg: #ffffff;
+    --chrome-strip-bg: var(--aqua-bg-page);
     --chrome-strip-border: var(--el-border-color-lighter, #e4e7ed);
     --chrome-tab-active-bg: var(--el-color-primary-light-9);
     --chrome-tab-text: var(--el-text-color-regular, #606266);

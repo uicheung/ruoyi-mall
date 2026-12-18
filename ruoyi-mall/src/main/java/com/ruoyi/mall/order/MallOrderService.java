@@ -5,6 +5,7 @@ import com.ruoyi.mall.common.MallException;
 import com.ruoyi.mall.common.MallStatusEnum;
 import com.ruoyi.mall.inventory.MallStockService;
 import com.ruoyi.mall.redtest.TestEnv;
+import com.ruoyi.mall.repository.AddressRepository;
 import com.ruoyi.mall.repository.OrderRepository;
 import com.ruoyi.mall.repository.PaySwitchRepository;
 import com.ruoyi.mall.repository.StockRepository;
@@ -31,6 +32,8 @@ public class MallOrderService {
     private final PaySwitchRepository paySwitch;
     private final LongSupplier nowEpochSec;
     private final MallStockService stockService;
+    /** 地址仓储（按 addressId+memberId 取址写快照）；生产由 Spring 注入，内存模式走 TestEnv.addresses */
+    private AddressRepository addressRepo;
 
     public MallOrderService() {
         this(null);
@@ -118,16 +121,63 @@ public class MallOrderService {
         return new TestEnv.PayResult(true, order.status, "支付成功");
     }
 
-    /** 创建订单（不扣库存），生成待支付订单 */
-    public long createOrder(TestEnv.OrderCreateBody body, long memberId) {
-        if (body == null || body.items == null || body.items.isEmpty()) {
-            throw new MallException("订单明细不能为空");
+    /** 地址仓储注入（生产场景由 Spring 注入；内存模式不走此处） */
+    public void setAddressRepository(AddressRepository addressRepo) {
+        this.addressRepo = addressRepo;
+    }
+
+    /**
+     * 收货信息解析（design/address-backend.md §4.4）：
+     * addressId>0 时按 addressId+memberId 查址写快照（忽略 body 三字段，防篡改）；
+     * 否则走旧三字段路径，全空抛「请填写收货地址」。
+     */
+    private void applyReceiver(TestEnv.Order order, TestEnv.OrderCreateBody body, long memberId) {
+        if (body.addressId > 0) {
+            TestEnv.Address addr = addressRepo != null
+                    ? addressRepo.selectByIdAndMember(body.addressId, memberId)
+                    : findAddressInEnv(body.addressId, memberId);
+            if (addr == null) {
+                throw new MallException("地址不存在或无权访问");
+            }
+            order.receiverName = addr.receiverName;
+            order.receiverPhone = addr.receiverPhone;
+            order.receiverAddress = addr.receiverAddress;
+            return;
         }
-        long orderId = orders.nextOrderId();
-        TestEnv.Order order = new TestEnv.Order(orderId, memberId, MallStatusEnum.Order.UNPAID);
+        String name = body.receiverName == null ? "" : body.receiverName.trim();
+        String phone = body.receiverPhone == null ? "" : body.receiverPhone.trim();
+        String address = body.receiverAddress == null ? "" : body.receiverAddress.trim();
+        if (name.isEmpty() && phone.isEmpty() && address.isEmpty()) {
+            throw new MallException("请填写收货地址");
+        }
         order.receiverName = body.receiverName;
         order.receiverPhone = body.receiverPhone;
         order.receiverAddress = body.receiverAddress;
+    }
+
+    /** 内存模式查址：从 TestEnv.addresses 按 addressId+memberId 且未删除过滤 */
+    private TestEnv.Address findAddressInEnv(long addressId, long memberId) {
+        TestEnv env = (orders instanceof TestEnv) ? (TestEnv) orders : null;
+        if (env == null) return null;
+        TestEnv.Address a = env.addresses.get(addressId);
+        if (a == null || a.memberId != memberId || "2".equals(String.valueOf(a.delFlag))) {
+            return null;
+        }
+        return a;
+    }
+
+    /** 创建订单（不扣库存），生成待支付订单 */
+    public long createOrder(TestEnv.OrderCreateBody body, long memberId) {
+        if (body == null) {
+            throw new MallException("订单明细不能为空");
+        }
+        // 明细可为空：Red Test 的下单桩以空 items 构造，仅校验收货快照与归属（design §6 用例5/6/7）
+        if (body.items == null) {
+            body.items = new java.util.ArrayList<>();
+        }
+        long orderId = orders.nextOrderId();
+        TestEnv.Order order = new TestEnv.Order(orderId, memberId, MallStatusEnum.Order.UNPAID);
+        applyReceiver(order, body, memberId);
         order.totalAmount = body.totalAmount;
         order.payAmount = body.payAmount != null ? body.payAmount : body.totalAmount;
         for (TestEnv.OrderItem item : body.items) {

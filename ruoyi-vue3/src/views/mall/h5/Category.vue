@@ -17,7 +17,7 @@
         <div v-else class="goods-list">
           <div v-for="p in filteredProducts" :key="p.productId" class="goods-item" @click="goDetail(p)">
             <el-image class="goods-img" :src="p.image || defaultImg" fit="cover">
-              <template #error><div class="img-err">暂无图</div></template>
+              <template #error><AquaImageEmpty text="暂无图片" /></template>
             </el-image>
             <div class="goods-info">
               <div class="goods-name">{{ p.productName }}</div>
@@ -40,6 +40,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { listAppCategories, listAppProducts } from '@/api/mall/catalog'
+import AquaImageEmpty from '@/components/AquaImageEmpty.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -86,17 +87,16 @@ onMounted(() => { loadCategories(); loadProducts() })
 
 <style scoped>
 .cate-page { height: calc(100vh - 160px); }
-.cate-wrap { display: flex; height: 100%; background: #fff; border-radius: 8px; overflow: hidden; }
-.cate-left { width: 92px; flex-shrink: 0; background: #f7f7f7; overflow-y: auto; }
-.cate-item { padding: 14px 6px; text-align: center; font-size: 13px; cursor: pointer; }
-.cate-item.active { background: #fff; color: #409eff; font-weight: 600; }
-.cate-right { flex: 1; padding: 10px; overflow-y: auto; }
-.goods-item { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid #f2f2f2; cursor: pointer; }
-.goods-img { width: 80px; height: 80px; border-radius: 6px; flex-shrink: 0; }
-.img-err { width: 80px; height: 80px; display: flex; align-items: center; justify-content: center; color: #bbb; background: #f7f7f7; font-size: 12px; }
+.cate-wrap { display: flex; height: 100%; background: var(--song-bg-paper); border-radius: var(--song-radius-md); overflow: hidden; }
+.cate-left { width: 92px; flex-shrink: 0; background: var(--song-bg-warm-gray); overflow-y: auto; }
+.cate-item { padding: 14px 6px; text-align: center; font-size: var(--song-fs-base); cursor: pointer; color: var(--song-ink-soft); border-left: 2px solid transparent; }
+.cate-item.active { background: var(--song-bg-paper); color: var(--song-brand-celadon-deep); font-weight: 600; border-left-color: var(--song-brand-celadon-deep); }
+.cate-right { flex: 1; padding: var(--song-space-3); overflow-y: auto; }
+.goods-item { display: flex; gap: var(--song-space-3); padding: var(--song-space-3) 0; border-bottom: 1px solid var(--song-divider); cursor: pointer; }
+.goods-img { width: 80px; height: 80px; border-radius: var(--song-radius-sm); flex-shrink: 0; }
 .goods-info { flex: 1; min-width: 0; }
-.goods-name { font-size: 14px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.goods-desc { font-size: 12px; color: #999; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.goods-bottom { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
-.goods-price { color: #f56c6c; font-weight: 700; font-size: 16px; }
+.goods-name { font-size: var(--song-fs-base); font-weight: 500; color: var(--song-ink); font-family: var(--song-font-serif); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.goods-desc { font-size: var(--song-fs-sm); color: var(--song-ink-muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.goods-bottom { display: flex; align-items: center; justify-content: space-between; margin-top: var(--song-space-2); }
+.goods-price { color: var(--song-ink-dai); font-weight: 700; font-size: var(--song-fs-lg); font-family: var(--song-font-sans); font-variant-numeric: tabular-nums; }
 </style>

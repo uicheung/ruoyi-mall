@@ -66,7 +66,9 @@ const getLogoTextColor = computed(() => {
   position: relative;
   height: 50px;
   line-height: 50px;
-  background: v-bind(getLogoBackground);
+  // AQUA：Logo 区使用浅冰蓝玻璃底，覆盖 v-bind 带入的深色 menuBg
+  background: var(--aqua-bg-region) !important;
+  border-bottom: 1px solid var(--aqua-border);
   text-align: center;
   overflow: hidden;
 
@@ -84,7 +86,7 @@ const getLogoTextColor = computed(() => {
     & .sidebar-title {
       display: inline-block;
       margin: 0;
-      color: v-bind(getLogoTextColor);
+      color: var(--aqua-primary-deep) !important;
       font-weight: 600;
       line-height: 50px;
       font-size: 14px;

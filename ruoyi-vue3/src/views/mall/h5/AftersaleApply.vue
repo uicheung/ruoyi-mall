@@ -3,7 +3,7 @@
     <el-skeleton v-if="loading" :rows="6" animated />
     <template v-else-if="canApply">
       <div class="as-block">
-        <div class="as-block-title">申请退货的订单</div>
+        <div class="as-block-title">申请售后的订单</div>
         <div class="as-line">订单号：{{ order.orderNo }}</div>
         <div v-for="it in order.items || []" :key="it.productId" class="as-line">
           {{ it.productName }} × {{ it.quantity }}
@@ -12,16 +12,23 @@
       </div>
 
       <div class="as-block">
-        <div class="as-block-title">退货原因 <span class="req">*必填</span></div>
+        <div class="as-block-title">退款类型 <span class="req">*必填</span></div>
         <el-form ref="formRef" :model="form" :rules="rules" label-width="0">
-          <el-form-item prop="reason">
-            <el-input v-model="form.reason" type="textarea" :rows="5" maxlength="500" show-word-limit placeholder="请填写退货原因" />
+          <el-form-item prop="type" label="退款类型" class="type-item">
+            <el-radio-group v-model="form.type">
+              <el-radio value="ONLY_REFUND">仅退款</el-radio>
+              <el-radio value="RETURN_REFUND">退货退款</el-radio>
+            </el-radio-group>
+          </el-form-item>
+          <el-form-item prop="reason" class="reason-item">
+            <div class="as-block-title reason-title">退款原因 <span class="req">*必填</span></div>
+            <el-input v-model="form.reason" type="textarea" :rows="5" maxlength="500" show-word-limit placeholder="请填写退款原因" />
           </el-form-item>
         </el-form>
+        <div v-if="form.type === 'RETURN_REFUND'" class="as-return-tip">审核通过后需将商品寄回，请保持商品完好。</div>
       </div>
 
-      <el-button type="primary" class="as-submit" :loading="submitting" @click="submit">提交申请</el-button>
-      <div class="as-tip">售后仅支持退货退款，提交后由商家审核。</div>
+      <el-button type="primary" class="as-submit" :loading="submitting" :disabled="submitting" @click="submit">{{ submitText }}</el-button>
     </template>
     <el-empty v-else :description="tip">
       <el-button type="primary" @click="$router.push('/m/order/' + orderId)">返回订单详情</el-button>
@@ -30,12 +37,11 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { getMyOrder } from '@/api/mall/order'
 import { createAftersale } from '@/api/mall/aftersale'
-import { isInReceiveWindow } from './mall-constants'
 
 const route = useRoute()
 const router = useRouter()
@@ -43,38 +49,62 @@ const orderId = route.params.orderId
 const loading = ref(true)
 const order = ref({})
 const canApply = ref(false)
-const tip = ref('该订单不可退货')
+const tip = ref('该订单当前状态不支持申请售后')
 const submitting = ref(false)
 const formRef = ref()
-const form = ref({ reason: '' })
+const form = ref({ type: '', reason: '' })
 
 const rules = {
+  type: [
+    { required: true, message: '请选择退款类型', trigger: 'change' }
+  ],
   reason: [
-    { required: true, message: '请填写退货原因', trigger: 'blur' },
-    { min: 1, max: 500, message: '退货原因长度 1~500', trigger: 'blur' }
+    { required: true, message: '请填写退款原因', trigger: 'blur' },
+    { min: 1, max: 500, message: '退款原因长度 1~500', trigger: 'blur' }
   ]
 }
+
+const submitText = computed(() => {
+  if (form.value.type === 'ONLY_REFUND') return '提交退款申请'
+  if (form.value.type === 'RETURN_REFUND') return '提交退货退款申请'
+  return '提交申请'
+})
 
 function load() {
   loading.value = true
   getMyOrder(orderId).then(res => {
     order.value = res || {}
-    if (isInReceiveWindow(order.value)) {
+    // 口径以 OrderVO.afterSaleEligible 为准，后端已综合 status=3、窗口内、无未删除售后单
+    if (order.value.afterSaleEligible === true) {
       canApply.value = true
     } else {
-      tip.value = '该订单已超出收货窗口或状态不允许退货'
+      canApply.value = false
+      tip.value = buildUnavailableTip(order.value)
     }
   }).catch(() => { tip.value = '订单加载失败' })
     .finally(() => { loading.value = false })
+}
+
+function buildUnavailableTip(o) {
+  // 状态非已完成
+  if (String(o.status) !== '3') return '该订单当前状态不支持申请售后'
+  // 超窗：小时数取自后端下发，禁止硬编码
+  const hours = o.afterSaleWindowHours
+  if (o.receiveTime && hours != null && hours !== '') {
+    return `已超出收货后 ${hours} 小时申请时限，无法发起售后`
+  }
+  return '已超出收货后售后申请时限，无法发起售后'
 }
 
 function submit() {
   formRef.value.validate(valid => {
     if (!valid) return
     submitting.value = true
-    createAftersale({ orderId: Number(orderId), reason: form.value.reason.trim() })
+    createAftersale({ orderId: Number(orderId), type: form.value.type, reason: form.value.reason.trim() })
       .then(() => {
-        ElMessage.success('退货申请已提交，等待商家审核')
+        ElMessage.success(form.value.type === 'ONLY_REFUND'
+          ? '退款申请已提交，等待商家审核'
+          : '退货退款申请已提交，等待商家审核')
         router.push('/m/order/' + orderId)
       })
       .catch(() => {})
@@ -87,10 +117,14 @@ onMounted(load)
 
 <style scoped>
 .as-page { padding: 4px; }
-.as-block { background: #fff; padding: 14px; border-radius: 8px; margin-bottom: 10px; }
-.as-block-title { font-size: 14px; font-weight: 600; margin-bottom: 10px; }
-.req { color: #f56c6c; font-size: 12px; font-weight: normal; }
-.as-line { font-size: 13px; color: #666; padding: 3px 0; }
+.as-block { background: var(--song-bg-paper); padding: 14px; border-radius: var(--song-radius-md); margin-bottom: 10px; }
+.as-block-title { font-size: 14px; font-weight: 600; margin-bottom: 10px; font-family: var(--song-font-serif); }
+.req { color: var(--song-danger); font-size: 12px; font-weight: normal; }
+.as-line { font-size: 13px; color: var(--song-ink-soft); padding: 3px 0; }
 .as-submit { width: 100%; }
-.as-tip { text-align: center; font-size: 12px; color: #999; margin-top: 10px; }
+.type-item :deep(.el-form-item__label) { display: none; }
+.type-item :deep(.el-radio) { margin-right: 18px; height: 32px; }
+.reason-item { margin-bottom: 0; }
+.reason-title { margin-bottom: 6px; }
+.as-return-tip { font-size: 12px; color: var(--song-ink-muted); margin-top: 10px; }
 </style>

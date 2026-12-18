@@ -37,7 +37,10 @@ final class MallAssembler
         {
             for (MallOrderItem item : items)
             {
-                order.items.add(new TestEnv.OrderItem(item.getProductId(), item.getQuantity()));
+                TestEnv.OrderItem oi = new TestEnv.OrderItem(item.getProductId(), item.getQuantity());
+                oi.productName = item.getProductName();
+                oi.price = item.getPrice() == null ? null : item.getPrice().toPlainString();
+                order.items.add(oi);
             }
         }
         return order;

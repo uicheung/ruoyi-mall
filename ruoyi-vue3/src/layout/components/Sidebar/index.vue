@@ -70,10 +70,11 @@ const activeMenu = computed(() => {
 
 <style lang="scss" scoped>
 .sidebar-container {
-  background-color: v-bind(getMenuBackground);
-  
+  // AQUA：浅冰蓝 / 玻璃底，覆盖 v-bind 带入的深色 menuBg
+  background-color: var(--aqua-bg-region) !important;
+
   .scrollbar-wrapper {
-    background-color: v-bind(getMenuBackground);
+    background-color: var(--aqua-bg-region) !important;
   }
 
   .el-menu {
@@ -83,21 +84,21 @@ const activeMenu = computed(() => {
     
     .el-menu-item, .el-sub-menu__title {
       &:hover {
-        background-color: var(--menu-hover, rgba(0, 0, 0, 0.06)) !important;
+        background-color: var(--menu-hover) !important;
       }
     }
 
     .el-menu-item {
-      color: v-bind(getMenuTextColor);
-      
+      color: var(--aqua-text-soft) !important;
+
       &.is-active {
-        color: var(--menu-active-text, #409eff);
-        background-color: var(--menu-hover, rgba(0, 0, 0, 0.06)) !important;
+        color: var(--aqua-primary-deep) !important;
+        background-color: var(--aqua-mint-light) !important;
       }
     }
 
     .el-sub-menu__title {
-      color: v-bind(getMenuTextColor);
+      color: var(--aqua-text-soft) !important;
     }
   }
 }

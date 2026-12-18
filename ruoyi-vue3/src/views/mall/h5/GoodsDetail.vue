@@ -2,18 +2,33 @@
   <div class="detail-page">
     <el-skeleton v-if="loading" :rows="8" animated />
     <template v-else-if="product">
-      <el-image class="detail-img" :src="product.image || defaultImg" fit="cover">
-        <template #error><div class="img-err">暂无商品图片</div></template>
-      </el-image>
-      <div class="detail-name">{{ product.productName }}</div>
+      <!-- 冰透大图：浅冰蓝衬底 + 留白，突出商品本身 -->
+      <div class="song-hero detail-hero">
+        <el-image class="detail-img" :src="product.image || defaultImg" fit="contain">
+          <template #error><AquaImageEmpty text="暂无图片" /></template>
+        </el-image>
+      </div>
+      <div class="detail-name song-serif">{{ product.productName }}</div>
       <div v-if="product.subTitle" class="detail-sub">{{ product.subTitle }}</div>
-      <div class="detail-price">¥{{ product.price }}</div>
+      <div class="detail-price song-price">¥{{ product.price }}</div>
       <div class="detail-stock">
         <el-tag v-if="stock > 0" type="success" size="small">剩余库存 {{ stock }}</el-tag>
         <el-tag v-else type="info" size="small">已售罄</el-tag>
       </div>
-      <div class="detail-desc-title">商品描述</div>
-      <div class="detail-desc">{{ product.description || '暂无描述' }}</div>
+
+      <!-- 商品参数：沿用现有 subTitle / description 字段承载，不新增后端字段 -->
+      <div class="detail-desc-title song-title">商品参数</div>
+      <div class="spec-list song-card">
+        <div class="spec-row">
+          <span class="spec-label song-serif">颜色 / 材质</span>
+          <span class="spec-value">{{ product.subTitle || '—' }}</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-label song-serif">规格 / 产地</span>
+          <span class="spec-value">{{ product.description || '—' }}</span>
+        </div>
+      </div>
+
 
       <div class="detail-actions">
         <div class="qty-row">
@@ -37,6 +52,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { getAppProduct } from '@/api/mall/catalog'
+import AquaImageEmpty from '@/components/AquaImageEmpty.vue'
 import { addToCart } from './cart-helper'
 import { getMemberToken } from '@/utils/memberAuth'
 
@@ -78,17 +94,25 @@ onMounted(load)
 </script>
 
 <style scoped>
-.detail-page { padding: 4px; }
-.detail-img { width: 100%; height: 260px; border-radius: 8px; }
-.img-err { width: 100%; height: 260px; display: flex; align-items: center; justify-content: center; background: #f7f7f7; color: #bbb; }
-.detail-name { font-size: 18px; font-weight: 600; margin-top: 12px; }
-.detail-sub { font-size: 13px; color: #999; margin-top: 4px; }
-.detail-price { color: #f56c6c; font-size: 24px; font-weight: 700; margin-top: 8px; }
-.detail-stock { margin-top: 6px; }
-.detail-desc-title { font-size: 14px; font-weight: 600; margin: 16px 0 6px; }
-.detail-desc { font-size: 13px; color: #666; line-height: 1.6; background: #fff; padding: 10px; border-radius: 6px; }
-.detail-actions { margin-top: 20px; background: #fff; padding: 12px; border-radius: 8px; }
+.detail-page { padding: var(--song-space-1); }
+.detail-hero { padding: var(--song-space-4); }
+.detail-img { width: 100%; height: 240px; object-fit: s; border-radius: var(--song-radius-sm); }
+.detail-name { font-size: var(--song-fs-xl); color: var(--song-ink-dai); font-weight: 600; margin-top: var(--song-space-3); }
+.detail-sub { font-size: var(--song-fs-base); color: var(--song-ink-muted); margin-top: var(--song-space-1); }
+.detail-price { font-size: var(--song-fs-2xl); margin-top: var(--song-space-2); }
+.detail-stock { margin-top: var(--song-space-1); }
+.detail-desc-title { font-size: var(--song-fs-lg); margin: var(--song-space-4) 0 var(--song-space-2); }
+
+/* 商品参数：标题标签 + 无衬线值，细线分隔 */
+.spec-list { padding: var(--song-space-2) var(--song-space-4); }
+.spec-row { display: flex; align-items: baseline; gap: var(--song-space-3); padding: var(--song-space-2) 0; }
+.spec-row + .spec-row { border-top: 1px solid var(--song-divider); }
+.spec-label { flex: 0 0 96px; font-size: var(--song-fs-base); color: var(--song-ink-dai); }
+.spec-value { flex: 1; font-family: var(--song-font-sans); font-size: var(--song-fs-base); color: var(--song-ink-soft); line-height: var(--song-lh-base); word-break: break-all }
+
+.detail-desc { font-size: var(--song-fs-base); color: var(--song-ink-soft); line-height: var(--song-lh-base); padding: var(--song-space-3); border-radius: var(--song-radius-md); }
+.detail-actions { margin-top: var(--song-space-5); background: var(--song-bg-paper); padding: var(--song-space-3); border-radius: var(--song-radius-md); }
 .qty-row { display: flex; align-items: center; justify-content: space-between; }
-.btn-row { display: flex; gap: 10px; margin-top: 14px; }
+.btn-row { display: flex; gap: var(--song-space-3); margin-top: var(--song-space-4); }
 .btn-row .el-button { flex: 1; }
 </style>

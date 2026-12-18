@@ -28,20 +28,37 @@
         <div class="od-block-title">订单进度</div>
         <el-timeline>
           <el-timeline-item :timestamp="order.createTime" placement="top">下单</el-timeline-item>
-          <el-timeline-item v-if="order.payTime" :timestamp="order.payTime" placement="top" color="#67c23a">支付成功</el-timeline-item>
-          <el-timeline-item v-if="order.deliverTime" :timestamp="order.deliverTime" placement="top" color="#409eff">商家发货</el-timeline-item>
-          <el-timeline-item v-if="order.receiveTime" :timestamp="order.receiveTime" placement="top" color="#909399">确认收货</el-timeline-item>
+          <el-timeline-item v-if="order.payTime" :timestamp="order.payTime" placement="top" color="var(--song-success)">支付成功</el-timeline-item>
+          <el-timeline-item v-if="order.deliverTime" :timestamp="order.deliverTime" placement="top" color="var(--song-brand-celadon-deep)">商家发货</el-timeline-item>
+          <el-timeline-item v-if="order.receiveTime" :timestamp="order.receiveTime" placement="top" color="var(--song-ink-muted)">确认收货</el-timeline-item>
         </el-timeline>
       </div>
 
-      <div v-if="String(order.status) === '4' && aftersaleReason" class="od-reason">
-        退货原因：{{ aftersaleReason }}
+      <div v-if="aftersaleReason" class="od-reason">
+        退款原因：{{ aftersaleReason }}
+      </div>
+
+      <div v-if="String(refundStatus ?? 0) === '1'" class="od-refund-result">
+        <el-tag type="success" size="small">已退款</el-tag>
+        <span>退款已原路返回</span>
+      </div>
+      <div v-else-if="String(refundStatus ?? 0) === '2'" class="od-refund-result">
+        <el-tag type="danger" size="small">退款失败</el-tag>
       </div>
 
       <div class="od-ops">
         <el-button v-if="String(order.status) === '0'" type="primary" @click="$router.push('/m/pay/' + order.orderId)">去支付</el-button>
         <el-button v-if="isInReceiveWindow(order)" @click="handleReceive">确认收货</el-button>
-        <el-button v-if="isInReceiveWindow(order)" type="warning" @click="$router.push('/m/aftersale/apply/' + order.orderId)">申请退货</el-button>
+        <template v-if="order.afterSaleEligible === true">
+          <el-button type="warning" @click="$router.push('/m/aftersale/apply/' + order.orderId)">申请售后</el-button>
+        </template>
+        <template v-else-if="String(order.status) === '3'">
+          <el-tooltip content="已超出收货后售后申请时限" placement="top">
+            <span class="aftersale-disabled-wrap">
+              <el-button disabled aria-disabled="true">申请售后</el-button>
+            </span>
+          </el-tooltip>
+        </template>
         <el-button @click="$router.push('/m/orders')">返回订单列表</el-button>
       </div>
     </template>
@@ -65,6 +82,7 @@ const orderId = route.params.id
 const loading = ref(true)
 const order = ref({})
 const aftersaleReason = ref('')
+const refundStatus = ref(0)
 
 const statusMeta = computed(() => ORDER_STATUS[order.value.status] || { label: String(order.value.status ?? ''), type: 'info' })
 
@@ -72,10 +90,17 @@ function load() {
   loading.value = true
   getMyOrder(orderId).then(res => {
     order.value = res || {}
-    if (String(order.value.status) === '4') {
+    const s = String(order.value.status)
+    if (s === '3' || s === '4' || s === '5') {
       listMyAftersales({ orderId, pageNum: 1, pageSize: 10 }).then(r => {
         const rows = r.rows || []
-        aftersaleReason.value = rows.length ? rows[0].reason : ''
+        if (rows.length) {
+          aftersaleReason.value = rows[0].reason || ''
+          refundStatus.value = rows[0].refundStatus ?? 0
+        } else {
+          aftersaleReason.value = ''
+          refundStatus.value = 0
+        }
       }).catch(() => {})
     }
   }).catch(() => {})
@@ -83,7 +108,9 @@ function load() {
 }
 
 function handleReceive() {
-  ElMessageBox.confirm('确认已收到货？确认后订单完成，不可再申请退货。', '提示', { type: 'warning' }).then(() => {
+  const hours = order.value.afterSaleWindowHours
+  const windowTip = (hours != null && hours !== '') ? `收货后 ${hours} 小时内可申请售后` : '收货后可申请售后'
+  ElMessageBox.confirm(`确认已收到货？确认后订单完成，${windowTip}。`, '提示', { type: 'warning' }).then(() => {
     confirmReceive(orderId).then(() => { ElMessage.success('确认收货成功'); load() }).catch(() => {})
   }).catch(() => {})
 }
@@ -93,15 +120,18 @@ onMounted(load)
 
 <style scoped>
 .od-page { padding: 4px; }
-.od-head { display: flex; align-items: center; gap: 10px; background: #fff; padding: 14px; border-radius: 8px; }
-.od-no { font-size: 12px; color: #999; }
-.od-block { background: #fff; padding: 14px; border-radius: 8px; margin-top: 10px; }
+.od-head { display: flex; align-items: center; gap: 10px; background: var(--song-bg-paper); padding: 14px; border-radius: var(--song-radius-md); }
+.od-no { font-size: 12px; color: var(--song-ink-muted); }
+.od-block { background: var(--song-bg-paper); padding: 14px; border-radius: var(--song-radius-md); margin-top: 10px; }
 .od-block-title { font-size: 14px; font-weight: 600; margin-bottom: 10px; }
 .od-item { display: flex; justify-content: space-between; font-size: 13px; padding: 5px 0; }
 .item-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .od-amount { text-align: right; margin-top: 10px; font-size: 13px; }
-.od-amount span { color: #f56c6c; font-size: 18px; font-weight: 700; }
-.od-line { font-size: 13px; color: #666; padding: 3px 0; }
-.od-reason { background: #fef0f0; color: #f56c6c; padding: 10px; border-radius: 6px; margin-top: 10px; font-size: 13px; }
+.od-amount span { color: var(--song-ink-dai); font-size: 18px; font-weight: 700; }
+.od-line { font-size: 13px; color: var(--song-ink-soft); padding: 3px 0; }
+.od-reason { background: var(--song-danger-soft); color: var(--song-danger); padding: 10px; border-radius: var(--song-radius-md); margin-top: 10px; font-size: 13px; }
+.od-refund-result { display: flex; align-items: center; gap: 8px; background: var(--song-bg-paper); padding: 10px; border-radius: var(--song-radius-md); margin-top: 10px; font-size: 13px; color: var(--song-ink-soft); }
 .od-ops { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.aftersale-disabled-wrap { display: inline-block; }
+.aftersale-disabled-wrap :deep(.el-button.is-disabled) { color: var(--song-ink-muted); opacity: 0.7; }
 </style>

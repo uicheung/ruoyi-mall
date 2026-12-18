@@ -26,6 +26,16 @@ create table mall_category (
 ) engine=innodb default charset=utf8mb4 comment = '商城商品类目表';
 
 -- ----------------------------
+-- 商品类目种子数据：6 个一级类目，供用户端类目展示，管理端可继续维护
+-- ----------------------------
+insert into mall_category(category_id, parent_id, category_name, order_num, status, del_flag, create_by, create_time, remark) values (1, 0, '数码电子', 1, '0', '0', 'admin', sysdate(), '种子数据');
+insert into mall_category(category_id, parent_id, category_name, order_num, status, del_flag, create_by, create_time, remark) values (2, 0, '服饰鞋包', 2, '0', '0', 'admin', sysdate(), '种子数据');
+insert into mall_category(category_id, parent_id, category_name, order_num, status, del_flag, create_by, create_time, remark) values (3, 0, '家居生活', 3, '0', '0', 'admin', sysdate(), '种子数据');
+insert into mall_category(category_id, parent_id, category_name, order_num, status, del_flag, create_by, create_time, remark) values (4, 0, '食品生鲜', 4, '0', '0', 'admin', sysdate(), '种子数据');
+insert into mall_category(category_id, parent_id, category_name, order_num, status, del_flag, create_by, create_time, remark) values (5, 0, '美妆个护', 5, '0', '0', 'admin', sysdate(), '种子数据');
+insert into mall_category(category_id, parent_id, category_name, order_num, status, del_flag, create_by, create_time, remark) values (6, 0, '图书文娱', 6, '0', '0', 'admin', sysdate(), '种子数据');
+
+-- ----------------------------
 -- 2、商品表（新建默认下架，库存独立在 mall_stock）
 -- ----------------------------
 drop table if exists mall_product;

@@ -184,8 +184,11 @@ async function toggleTheme(event) {
   height: 50px;
   overflow: hidden;
   position: relative;
-  background: var(--navbar-bg);
-  box-shadow: 0 1px 4px rgba(0, 21, 41, 0.08);
+  background: var(--aqua-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: var(--aqua-shadow-sm);
+  border-bottom: 1px solid var(--aqua-border);
   display: flex;
   align-items: center;
   // padding: 0 8px;
@@ -203,7 +206,7 @@ async function toggleTheme(event) {
     margin-right: 8px;
 
     &:hover {
-      background: rgba(0, 0, 0, 0.025);
+      background: var(--aqua-mint-light);
     }
   }
 
@@ -241,15 +244,16 @@ async function toggleTheme(event) {
       padding: 0 8px;
       height: 100%;
       font-size: 18px;
-      color: #5a5e66;
+      color: var(--aqua-text-soft);
       vertical-align: text-bottom;
 
       &.hover-effect {
         cursor: pointer;
-        transition: background 0.3s;
+        transition: background 0.3s, color 0.3s;
 
         &:hover {
-          background: rgba(0, 0, 0, 0.025);
+          background: var(--aqua-mint-light);
+          color: var(--aqua-primary-deep);
         }
       }
 

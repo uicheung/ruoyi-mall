@@ -1,11 +1,13 @@
-/* H5 商城移动端公共样式：桌面居中预览、移动端满宽 */
+/* H5 商城移动端公共样式：桌面居中预览、移动端满宽（AQUA SUMMER 夏日冰透） */
+@import '@/assets/styles/song-porcelain.scss';
+
 .mall-h5 {
+  @include song-page;
+
   max-width: 480px;
   margin: 0 auto;
-  min-height: 100vh;
-  background: #f5f5f5;
   position: relative;
-  box-shadow: 0 0 20px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--song-shadow-md);
   display: flex;
   flex-direction: column;
 
@@ -18,8 +20,10 @@
     position: sticky;
     top: 0;
     z-index: 100;
-    background: #fff;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    background: var(--song-bg-glass);
+    border-bottom: 1px solid var(--song-divider);
+    box-shadow: var(--song-shadow-sm);
+    backdrop-filter: blur(10px); /* 顶部导航用轻微磨砂玻璃，滚动时更明显 */
 
     .mall-navbar-back {
       position: absolute;
@@ -31,9 +35,11 @@
     }
 
     .mall-navbar-title {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 500;
-      color: #333;
+      color: var(--song-ink-dai);
+      font-family: var(--song-font-serif);
+      letter-spacing: var(--song-ls-wide);
     }
   }
 
@@ -56,8 +62,9 @@
     padding-bottom: env(safe-area-inset-bottom);
     display: flex;
     box-sizing: border-box;
-    background: #fff;
-    border-top: 1px solid #eee;
+    background-color: var(--song-bg-paper);
+    background-image: var(--song-tex-paper);
+    border-top: 1px solid var(--song-divider);
     z-index: 100;
 
     .mall-tabbar-item {
@@ -67,16 +74,46 @@
       align-items: center;
       justify-content: center;
       font-size: 12px;
-      color: #999;
+      color: var(--song-ink-muted);
       cursor: pointer;
 
-      .mall-tabbar-icon {
-        font-size: 20px;
-        line-height: 24px;
+      /* 选中态圆形色块：淡青瓷底承托图标，缓慢淡入 */
+      .mall-tab-icon-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        margin-bottom: -2px;
+
+        &::before {
+          content: '';
+          position: absolute;
+          inset: 0;
+          border-radius: 50%;
+          background: rgba(117, 140, 130, 0.16);
+          opacity: 0;
+          transform: scale(0.72);
+          transition: opacity 0.3s var(--song-ease),
+                      transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .mall-tabbar-icon {
+          position: relative;
+          z-index: 1;
+          width: 24px;
+          height: 24px;
+        }
+
+        &.is-active::before {
+          opacity: 1;
+          transform: scale(1);
+        }
       }
 
       &.is-active {
-        color: #409eff;
+        color: var(--song-brand-celadon-deep);
       }
     }
   }
@@ -89,6 +126,56 @@
   .el-input__inner,
   .el-select__wrapper {
     min-height: 34px;
+  }
+
+  /* 局部覆盖 Element Plus 视觉：收敛到 AQUA 夏日冰透体系（禁默认蓝） */
+  .el-button--primary {
+    @include song-btn-primary;
+    min-height: 34px;
+    border-radius: var(--song-radius-sm);
+
+    &:hover,
+    &:focus {
+      background-image: var(--aqua-tex-ice);
+      background-color: var(--aqua-primary-deep);
+      color: #FFFFFF;
+    }
+  }
+
+  .el-input__wrapper {
+    border: 1px solid var(--aqua-border);
+    background: var(--aqua-bg-region);
+    box-shadow: none;
+    border-radius: var(--aqua-radius-sm);
+
+    &:hover,
+    &.is-focus {
+      border-color: var(--aqua-primary);
+      box-shadow: 0 0 0 2px rgba(104, 184, 200, 0.16);
+    }
+  }
+
+  /* 空状态：替换 Element Plus 默认插画为 AQUA 冰晶水滴（纯 CSS/SVG，无外部图片） */
+  .el-empty__image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    img {
+      display: none;
+    }
+
+    &::before {
+      content: '';
+      display: block;
+      width: 100%;
+      height: 100%;
+      min-height: 60px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%2368B8C8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M50 12C50 12 30 40 30 55a20 20 0 0 0 40 0C70 40 50 12 50 12Z' opacity='.9'/%3E%3Cpath d='M50 44v22M38 50l24 14M62 50 38 64' opacity='.55'/%3E%3Cpath d='M32 82c6 4 12 4 18 0s12-4 18 0' opacity='.4'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: contain;
+    }
   }
 }
 

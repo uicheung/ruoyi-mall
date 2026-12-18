@@ -1,0 +1,284 @@
+/* =============================================================================
+ * 宋韵 · 瓷境 → 兼容层（已切换为 AQUA SUMMER 夏日冰透）
+ * -----------------------------------------------------------------------------
+ * 原宋瓷主题的 class 定义保留以兼容现有 H5 页面，其视觉变量（--song-*）
+ * 全部由 aqua-tokens.scss 重定向为 AQUA 值，因此页面无需改名即可换肤。
+ * 标准 AQUA Token 与 mixin 见 aqua-tokens.scss。
+ * ========================================================================== */
+@import '@/assets/styles/aqua-tokens.scss';
+
+/* -----------------------------------------------------------------------------
+ * 5. 材质类
+ * -------------------------------------------------------------------------- */
+.song-material-porcelain {
+  background-color: var(--song-bg-paper);
+  background-image: var(--song-tex-glaze);
+  box-shadow: var(--song-shadow-inset), var(--song-shadow-sm);
+}
+
+.song-material-wood {
+  background-color: var(--song-accent-wood);
+  background-image: var(--song-tex-wood);
+  color: var(--song-bg-paper);
+}
+
+.song-material-paper {
+  background-color: var(--song-bg-paper);
+  background-image: var(--song-tex-paper);
+}
+
+.song-material-stone {
+  background-color: var(--song-bg-warm-gray);
+  background-image: var(--song-tex-stone);
+}
+
+.song-material-bronze {
+  background-image: var(--song-tex-bronze);
+  color: var(--song-bg-paper);
+}
+
+/* -----------------------------------------------------------------------------
+ * 6. 页面基底 / 容器
+ * -------------------------------------------------------------------------- */
+.song-page {
+  min-height: 100vh;
+  background-color: var(--song-bg-warm-white);
+  background-image: var(--song-tex-paper);
+  color: var(--song-ink);
+  padding: var(--song-space-4);
+  box-sizing: border-box;
+}
+
+/* 博物馆陈列感大图容器：大留白、石材/暖灰衬底、器物图居中 */
+.song-hero {
+  position: relative;
+  background-color: var(--song-bg-warm-gray);
+  background-image: var(--song-tex-stone);
+  border: 1px solid var(--song-border);
+  border-radius: var(--song-radius-md);
+  overflow: hidden;
+  box-shadow: var(--song-shadow-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  /* 陈列台光束：顶部柔光聚焦器物，营造博物馆展柜感 */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(70% 55% at 50% 18%, rgba(255, 255, 255, 0.42) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  img,
+  .el-image {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+}
+
+/* -----------------------------------------------------------------------------
+ * 7. 卡片：弱边框、低阴影、重材质留白，禁大圆角
+ * -------------------------------------------------------------------------- */
+.song-card {
+  background-color: var(--song-bg-paper);
+  background-image: var(--song-tex-glaze);
+  border: 1px solid var(--song-border);
+  border-radius: var(--song-radius-md);
+  box-shadow: var(--song-shadow-sm);
+  padding: var(--song-space-4);
+  box-sizing: border-box;
+}
+
+/* 商品卡：博物馆陈列基调，图比克制，hover 只做轻微上浮与图片微放大 */
+.song-goods-card {
+  @extend .song-card;
+  padding: var(--song-space-2);
+  cursor: pointer;
+  transition: transform var(--song-duration) var(--song-ease),
+              box-shadow var(--song-duration) var(--song-ease);
+
+  .song-goods-media {
+    background: var(--song-bg-warm-gray);
+    border-radius: var(--song-radius-sm);
+    overflow: hidden;
+    aspect-ratio: 1 / 1;
+
+    img,
+    .el-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform var(--song-duration-slow) var(--song-ease);
+    }
+  }
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--song-shadow-md);
+
+    .song-goods-media img,
+    .song-goods-media .el-image {
+      transform: scale(1.04);
+    }
+  }
+
+  .song-goods-name {
+    font-family: var(--song-font-serif);
+    font-size: var(--song-fs-base);
+    color: var(--song-ink);
+    margin-top: var(--song-space-2);
+  }
+
+  .song-goods-series {
+    font-size: var(--song-fs-xs);
+    color: var(--song-ink-muted);
+    letter-spacing: var(--song-ls-wide);
+  }
+}
+
+/* -----------------------------------------------------------------------------
+ * 8. 按钮：方正或轻微圆角，禁胶囊；主按钮深黛青
+ * -------------------------------------------------------------------------- */
+.song-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--song-space-2);
+  min-height: 40px;
+  padding: 0 var(--song-space-5);
+  font-family: var(--song-font-sans);
+  font-size: var(--song-fs-base);
+  border-radius: var(--song-radius-sm);
+  border: 1px solid var(--song-border-strong);
+  background: transparent;
+  color: var(--song-ink);
+  cursor: pointer;
+  transition: background var(--song-duration-fast) var(--song-ease),
+              color var(--song-duration-fast) var(--song-ease),
+              border-color var(--song-duration-fast) var(--song-ease);
+  box-sizing: border-box;
+
+  &:hover { border-color: var(--song-brand-celadon-deep); color: var(--song-ink-dai); }
+  &:active { transform: translateY(1px); }
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
+}
+
+.song-btn-primary {
+  @extend .song-btn;
+  background-image: var(--song-tex-dai);
+  background-color: var(--song-ink-dai);
+  border-color: var(--song-ink-dai);
+  color: var(--song-bg-paper);
+  box-shadow: var(--song-shadow-inset), var(--song-shadow-sm);
+
+  &:hover {
+    background-color: var(--song-ink-dai);
+    color: #FFFFFF;
+    border-color: var(--song-ink-dai);
+  }
+}
+
+.song-btn-bronze {
+  @extend .song-btn;
+  background-image: var(--song-tex-bronze);
+  border-color: var(--song-accent-bronze);
+  color: var(--song-bg-paper);
+
+  &:hover { color: #FFFFFF; border-color: var(--song-accent-bronze); }
+}
+
+/* -----------------------------------------------------------------------------
+ * 9. 细线导航 / 标签 / 输入框（覆盖 Element Plus 视觉）
+ * -------------------------------------------------------------------------- */
+.song-nav {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--song-divider);
+  background: var(--song-bg-glass);
+  backdrop-filter: none; /* 禁玻璃拟态，使用实色宣纸半透明即可 */
+
+  .song-nav-item {
+    padding: var(--song-space-3) var(--song-space-2);
+    color: var(--song-ink-soft);
+    font-size: var(--song-fs-sm);
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+
+    &.is-active {
+      color: var(--song-ink-dai);
+      border-bottom-color: var(--song-brand-celadon-deep);
+      font-weight: 600;
+    }
+  }
+}
+
+.song-tag {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--song-fs-xs);
+  color: var(--song-ink-soft);
+  background: var(--song-bg-warm-gray);
+  border: 1px solid var(--song-border);
+  border-radius: var(--song-radius-xs);
+  padding: 1px var(--song-space-2);
+  letter-spacing: var(--song-ls-wide);
+}
+
+.song-input,
+.song-el-input .el-input__wrapper {
+  background: var(--song-bg-paper) !important;
+  border: 1px solid var(--song-border);
+  border-radius: var(--song-radius-sm);
+  box-shadow: none !important;
+  color: var(--song-ink);
+
+  &:hover,
+  &.is-focus { border-color: var(--song-brand-celadon-deep); box-shadow: none !important; }
+}
+
+/* 全局覆盖：把 Element Plus 默认蓝/红/绿收敛到宋韵体系（可选挂载） */
+.song-scope {
+  .el-button--primary {
+    background-image: var(--song-tex-dai);
+    background-color: var(--song-ink-dai);
+    border-color: var(--song-ink-dai);
+    color: var(--song-bg-paper);
+    border-radius: var(--song-radius-sm);
+    &:hover, &:focus { background-color: var(--song-ink-dai); border-color: var(--song-ink-dai); color: #FFFFFF; }
+  }
+  .el-button--warning { background-color: var(--song-accent-bronze); border-color: var(--song-accent-bronze); color: var(--song-bg-paper); }
+  .el-button--danger { background-color: var(--song-danger); border-color: var(--song-danger); }
+  .el-tag--success { background: var(--song-success); border-color: var(--song-success); color: #FFFFFF; }
+  .el-tag--info { background: var(--song-bg-warm-gray); border-color: var(--song-border); color: var(--song-ink-soft); }
+  .el-tag--warning { background: var(--song-warning); border-color: var(--song-warning); color: #FFFFFF; }
+  .el-tag--danger { background: var(--song-danger); border-color: var(--song-danger); color: #FFFFFF; }
+  .el-link, a { color: var(--song-brand-celadon-deep); }
+  .el-input__wrapper, .el-select__wrapper, .el-textarea__inner {
+    background: var(--song-bg-paper);
+    box-shadow: 0 0 0 1px var(--song-border) inset;
+    border-radius: var(--song-radius-sm);
+  }
+}
+
+/* -----------------------------------------------------------------------------
+ * 11. 动效：舒缓克制，无玻璃拟态 / 霓虹
+ * -------------------------------------------------------------------------- */
+@keyframes song-fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes song-glaze-breathe {
+  0%, 100% { box-shadow: var(--song-shadow-inset), var(--song-shadow-sm); }
+  50%      { box-shadow: var(--song-shadow-inset), var(--song-shadow-md); }
+}
+
+.song-enter {
+  animation: song-fade-up var(--song-duration-slow) var(--song-ease) both;
+}

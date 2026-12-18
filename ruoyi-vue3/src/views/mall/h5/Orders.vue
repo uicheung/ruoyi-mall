@@ -19,8 +19,11 @@
           <el-tag :type="statusMeta(o.status).type" size="small">{{ statusMeta(o.status).label }}</el-tag>
         </div>
         <div v-for="it in o.items" :key="it.productId" class="order-item">
+          <el-image class="item-img" :src="it.image || defaultImg" fit="cover">
+            <template #error><AquaImageEmpty text="暂无图片" /></template>
+          </el-image>
           <span class="item-name">{{ it.productName }}</span>
-          <span>¥{{ it.price }} × {{ it.quantity }}</span>
+          <span class="item-price">¥{{ it.price }} × {{ it.quantity }}</span>
         </div>
         <div class="order-foot">
           <span class="order-amount">合计 ¥{{ o.totalAmount }}</span>
@@ -51,12 +54,14 @@ import { useRouter } from 'vue-router'
 import { ElMessageBox, ElMessage } from 'element-plus'
 import { listMyOrders, confirmReceive } from '@/api/mall/order'
 import { ORDER_STATUS, ORDER_STATUS_TABS, isInReceiveWindow } from './mall-constants'
+import AquaImageEmpty from '@/components/AquaImageEmpty.vue'
 
 const router = useRouter()
 const loading = ref(false)
 const activeTab = ref('')
 const orders = ref([])
 const statusTabs = ORDER_STATUS_TABS
+const defaultImg = 'data:image/svg+xml;charset=UTF-8,%3Csvg xmlns="http://www.w3.org/2000/svg" width="100" height="100"%3E%3Crect width="100%25" height="100%25" fill="%23f0f0f0"/%3E%3C/svg%3E'
 
 const statusMeta = (s) => ORDER_STATUS[s] || { label: String(s), type: 'info' }
 
@@ -96,8 +101,10 @@ onMounted(load)
 .order-card { background: var(--song-bg-paper); border-radius: var(--song-radius-md); padding: 12px; margin-bottom: 10px; }
 .order-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
 .order-no { font-size: 12px; color: var(--song-ink-muted); }
-.order-item { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; }
+.order-item { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 4px 0; }
+.item-img { flex: none; width: 40px; height: 40px; border-radius: var(--song-radius-sm); background: var(--song-bg-paper); overflow: hidden; }
 .item-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item-price { flex: none; color: var(--song-ink-soft); }
 .order-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
 .order-amount { color: var(--song-ink-dai); font-weight: 700; }
 .order-time { font-size: 11px; color: var(--song-ink-muted); }

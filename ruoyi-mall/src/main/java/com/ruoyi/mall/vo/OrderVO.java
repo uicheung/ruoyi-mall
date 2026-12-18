@@ -31,6 +31,8 @@ public class OrderVO
         private String productName;
         private BigDecimal price;
         private Integer quantity;
+        /** 商品主图（下单时从 mall_product 投影，便于列表/详情展示） */
+        private String image;
 
         public Long getProductId() { return productId; }
         public void setProductId(Long productId) { this.productId = productId; }
@@ -40,6 +42,8 @@ public class OrderVO
         public void setPrice(BigDecimal price) { this.price = price; }
         public Integer getQuantity() { return quantity; }
         public void setQuantity(Integer quantity) { this.quantity = quantity; }
+        public String getImage() { return image; }
+        public void setImage(String image) { this.image = image; }
     }
 
     public Long getOrderId() { return orderId; }

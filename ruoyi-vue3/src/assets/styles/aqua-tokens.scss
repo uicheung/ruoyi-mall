@@ -1,0 +1,325 @@
+/* =============================================================================
+ * AQUA SUMMER — 夏日冰透 主题 Token（权威定义）
+ * -----------------------------------------------------------------------------
+ * 来源：ruoyi-vue3/design.md（AQUA SUMMER 夏日冰透）。
+ * 本文件是全站唯一权威设计 Token 源：商城站 H5 与管理端均从此处消费。
+ *
+ * 为兼容已存在的 H5 页面（它们引用 --song-* 变量与 song-* mixin），
+ * 本文件同时提供 --song-* 兼容别名，全部指向 AQUA 值；
+ * 因此页面无需逐个改名即可完成视觉切换。
+ *
+ * 材质：水波 / 冰晶 / 透明玻璃 / 柔和自然光，纯 CSS 渐变，不依赖外部图片。
+ * ========================================================================== */
+
+:root {
+  /* ---- 1. 主背景（冰川白 / 雾蓝白 / 水雾蓝 / 透明白） ---- */
+  --aqua-bg-page: #F7FCFD;
+  --aqua-bg-region: #EDF7F9;
+  --aqua-bg-product: #E2F4F7;
+  --aqua-glass: rgba(255, 255, 255, 0.72);
+
+  /* ---- 2. 品牌主色（冰川蓝 / 清透湖蓝 / 深海蓝绿 / 薄荷绿 / 浅青绿） ---- */
+  --aqua-primary-ice: #8CCDD9;
+  --aqua-primary: #68B8C8;
+  --aqua-primary-deep: #397F8A;
+  --aqua-mint: #B9E4D8;
+  --aqua-mint-light: #D9F0E8;
+
+  /* ---- 3. 点缀色（冰晶银 / 柔和阳光 / 雾灰） ---- */
+  --aqua-border: #DCE9EC;
+  --aqua-sunlight: #FFF3D8;
+  --aqua-text-secondary: #84969A;
+
+  /* ---- 4. 文本 ---- */
+  --aqua-text: #2E5A62;
+  --aqua-text-soft: #5C7E85;
+  --aqua-text-muted: #84969A;
+  --aqua-heading: #397F8A;
+
+  /* ---- 5. 语义色（低饱和） ---- */
+  --aqua-success: #7FC9B4;
+  --aqua-warning: #E8B96A;
+  --aqua-danger: #D98A8A;
+  --aqua-danger-soft: #FBECEC;
+
+  /* ---- 6. 边框 / 分割线 ---- */
+  --aqua-border-strong: #B9D6DD;
+  --aqua-divider: #E2F0F3;
+
+  /* ---- 7. 圆角（12-20px 卡片，克制） ---- */
+  --aqua-radius-xs: 4px;
+  --aqua-radius-sm: 8px;
+  --aqua-radius-md: 12px;
+  --aqua-radius-lg: 16px;
+  --aqua-radius-xl: 20px;
+  --aqua-radius-pill: 999px;
+
+  /* ---- 8. 阴影（柔和扩散，带蓝绿调，不用纯黑硬阴影） ---- */
+  --aqua-shadow-sm: 0 1px 4px rgba(57, 127, 138, 0.08);
+  --aqua-shadow-md: 0 6px 20px rgba(57, 127, 138, 0.12);
+  --aqua-shadow-lg: 0 14px 38px rgba(57, 127, 138, 0.16);
+  --aqua-shadow-glass: inset 0 1px 0 rgba(255, 255, 255, 0.65); /* 玻璃边缘高光 */
+
+  /* ---- 9. 字体 ---- */
+  --aqua-font-sans: Inter, "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --aqua-font-display: Inter, Manrope, "Plus Jakarta Sans", "Noto Sans SC", "PingFang SC", sans-serif;
+
+  --aqua-fs-xs: 11px;
+  --aqua-fs-sm: 12px;
+  --aqua-fs-base: 14px;
+  --aqua-fs-md: 16px;
+  --aqua-fs-lg: 20px;
+  --aqua-fs-xl: 26px;
+  --aqua-fs-2xl: 34px;
+
+  --aqua-lh-tight: 1.3;
+  --aqua-lh-base: 1.6;
+  --aqua-lh-loose: 1.9;
+
+  --aqua-ls-brand: 0.18em;
+  --aqua-ls-wide: 0.08em;
+
+  /* ---- 10. 间距（8px 基准，留白充分） ---- */
+  --aqua-space-1: 4px;
+  --aqua-space-2: 8px;
+  --aqua-space-3: 12px;
+  --aqua-space-4: 16px;
+  --aqua-space-5: 20px;
+  --aqua-space-6: 24px;
+  --aqua-space-8: 32px;
+  --aqua-space-10: 40px;
+  --aqua-space-12: 48px;
+  --aqua-space-16: 64px;
+
+  /* ---- 11. 动效（轻盈、自然、有流动感） ---- */
+  --aqua-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --aqua-duration-fast: 200ms;
+  --aqua-duration: 300ms;
+  --aqua-duration-slow: 500ms;
+
+  /* ---- 12. 内容宽度 ---- */
+  --aqua-content-max: 480px;
+
+  /* =======================================================================
+   * --song-* 兼容别名：值全部指向 AQUA，使现有 H5 页面零改动完成换肤。
+   * ======================================================================= */
+  --song-bg-warm-white: var(--aqua-bg-page);
+  --song-bg-paper: var(--aqua-glass);
+  --song-bg-warm-gray: var(--aqua-bg-region);
+  --song-bg-glass: rgba(255, 255, 255, 0.78);
+  --song-brand-celadon: var(--aqua-primary-ice);
+  --song-brand-celadon-deep: var(--aqua-primary-deep);
+  --song-ink-dai: var(--aqua-primary-deep);
+  --song-accent-bronze: var(--aqua-primary);
+  --song-accent-wood: var(--aqua-primary-deep);
+  --song-ink: var(--aqua-text);
+  --song-ink-soft: var(--aqua-text-soft);
+  --song-ink-muted: var(--aqua-text-muted);
+  --song-success: var(--aqua-success);
+  --song-warning: var(--aqua-warning);
+  --song-danger: var(--aqua-danger);
+  --song-danger-soft: var(--aqua-danger-soft);
+  --song-border: var(--aqua-border);
+  --song-border-strong: var(--aqua-border-strong);
+  --song-divider: var(--aqua-divider);
+  --song-radius-xs: var(--aqua-radius-xs);
+  --song-radius-sm: var(--aqua-radius-sm);
+  --song-radius-md: var(--aqua-radius-md);
+  --song-radius-lg: var(--aqua-radius-lg);
+  --song-radius-pill: var(--aqua-radius-pill);
+  --song-shadow-sm: var(--aqua-shadow-sm);
+  --song-shadow-md: var(--aqua-shadow-md);
+  --song-shadow-lg: var(--aqua-shadow-lg);
+  --song-shadow-inset: var(--aqua-shadow-glass);
+  --song-font-serif: var(--aqua-font-display);
+  --song-font-sans: var(--aqua-font-sans);
+  --song-fs-xs: var(--aqua-fs-xs);
+  --song-fs-sm: var(--aqua-fs-sm);
+  --song-fs-base: var(--aqua-fs-base);
+  --song-fs-md: var(--aqua-fs-md);
+  --song-fs-lg: var(--aqua-fs-lg);
+  --song-fs-xl: var(--aqua-fs-xl);
+  --song-fs-2xl: var(--aqua-fs-2xl);
+  --song-lh-tight: var(--aqua-lh-tight);
+  --song-lh-base: var(--aqua-lh-base);
+  --song-lh-loose: var(--aqua-lh-loose);
+  --song-ls-brand: var(--aqua-ls-brand);
+  --song-ls-wide: var(--aqua-ls-wide);
+  --song-space-1: var(--aqua-space-1);
+  --song-space-2: var(--aqua-space-2);
+  --song-space-3: var(--aqua-space-3);
+  --song-space-4: var(--aqua-space-4);
+  --song-space-5: var(--aqua-space-5);
+  --song-space-6: var(--aqua-space-6);
+  --song-space-8: var(--aqua-space-8);
+  --song-space-10: var(--aqua-space-10);
+  --song-space-12: var(--aqua-space-12);
+  --song-ease: var(--aqua-ease);
+  --song-duration-fast: var(--aqua-duration-fast);
+  --song-duration: var(--aqua-duration);
+  --song-duration-slow: var(--aqua-duration-slow);
+  --song-content-max: var(--aqua-content-max);
+}
+
+/* -----------------------------------------------------------------------------
+ * 材质纹理：水波 / 冰晶 / 玻璃 / 阳光折射（替换宋瓷的纸/木/青铜纹理）
+ * -------------------------------------------------------------------------- */
+:root {
+  /* 玻璃釉面：柔和径向高光 + 冰晶折射线 */
+  --song-tex-glaze:
+    radial-gradient(120% 90% at 28% 10%, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0) 48%),
+    radial-gradient(100% 80% at 82% 88%, rgba(140, 205, 217, 0.20) 0%, rgba(140, 205, 217, 0) 55%),
+    repeating-linear-gradient(122deg, rgba(57, 127, 138, 0.035) 0 1px, transparent 1px 42px),
+    repeating-linear-gradient(58deg, rgba(57, 127, 138, 0.028) 0 1px, transparent 1px 58px);
+
+  /* 水纹：浅蓝水波，哑光清凉 */
+  --song-tex-stone:
+    repeating-linear-gradient(108deg, rgba(104, 184, 200, 0.05) 0 2px, transparent 2px 12px),
+    repeating-linear-gradient(16deg, rgba(104, 184, 200, 0.035) 0 1px, transparent 1px 18px),
+    radial-gradient(140% 100% at 50% 0%, rgba(255, 255, 255, 0.45), transparent 62%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(226, 244, 247, 0.3));
+
+  /* 冰晶蓝：主按钮/头部的清透渐变（替换宋瓷木纹/黛青） */
+  --song-tex-wood:
+    radial-gradient(120% 80% at 30% 8%, rgba(255, 255, 255, 0.22) 0%, transparent 52%),
+    linear-gradient(160deg, #68B8C8 0%, #4A9EAD 50%, #397F8A 100%);
+
+  /* 水雾：极淡的水汽肌理（替换宣纸） */
+  --song-tex-paper:
+    repeating-linear-gradient(0deg, rgba(57, 127, 138, 0.018) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgba(57, 127, 138, 0.014) 0 1px, transparent 1px 5px);
+
+  /* 薄荷点缀渐变（替换做旧铜） */
+  --song-tex-bronze:
+    linear-gradient(135deg, #B9E4D8 0%, #8CCDD9 50%, #68B8C8 100%);
+
+  /* 深海蓝绿主按钮材质（替换深黛青釉） */
+  --song-tex-dai:
+    radial-gradient(120% 80% at 30% 8%, rgba(255, 255, 255, 0.22) 0%, transparent 50%),
+    linear-gradient(160deg, #4E9FAB 0%, #397F8A 55%, #2F6A74 100%);
+
+  /* AQUA 专属：水波 / 冰晶 / 玻璃材质（供新代码直接使用） */
+  --aqua-tex-water:
+    radial-gradient(120% 90% at 28% 10%, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0) 46%),
+    repeating-linear-gradient(118deg, rgba(104, 184, 200, 0.05) 0 1px, transparent 1px 42px),
+    repeating-linear-gradient(52deg, rgba(140, 205, 217, 0.04) 0 1px, transparent 1px 58px);
+  --aqua-tex-ice:
+    radial-gradient(120% 80% at 30% 8%, rgba(255, 255, 255, 0.55) 0%, transparent 52%),
+    linear-gradient(160deg, #8CCDD9 0%, #68B8C8 55%, #397F8A 100%);
+  --aqua-tex-glass:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.12) 50%, rgba(255, 255, 255, 0.42) 100%);
+}
+
+/* -----------------------------------------------------------------------------
+ * 暗黑模式映射（html.dark）：深海蓝绿低饱和版本，避免纯黑与荧光色。
+ * -------------------------------------------------------------------------- */
+html.dark {
+  --aqua-bg-page: #16323A;
+  --aqua-bg-region: #1B3A42;
+  --aqua-bg-product: #21454E;
+  --aqua-glass: rgba(28, 54, 62, 0.72);
+  --aqua-primary: #4E9AA6;
+  --aqua-primary-ice: #6FB2BD;
+  --aqua-primary-deep: #7FC2CC;
+  --aqua-mint: #6FA392;
+  --aqua-mint-light: #2C4E4A;
+  --aqua-border: #2C4A52;
+  --aqua-border-strong: #3A6069;
+  --aqua-divider: #24424A;
+  --aqua-text: #D7E6E9;
+  --aqua-text-soft: #A9C2C7;
+  --aqua-text-muted: #8FA8AD;
+  --aqua-heading: #8FD0DA;
+  --aqua-sunlight: #4A4230;
+  --aqua-shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.2);
+  --aqua-shadow-md: 0 6px 20px rgba(0, 0, 0, 0.28);
+  --aqua-shadow-lg: 0 14px 38px rgba(0, 0, 0, 0.34);
+  --aqua-shadow-glass: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* -----------------------------------------------------------------------------
+ * Mixins（保留 song-* 名称兼容调用方；实现改为 AQUA 视觉）
+ * -------------------------------------------------------------------------- */
+@mixin song-page {
+  min-height: 100vh;
+  background-color: var(--aqua-bg-page);
+  background-image: var(--aqua-tex-water);
+  color: var(--aqua-text);
+  font-family: var(--aqua-font-sans);
+}
+
+@mixin song-card {
+  background-color: var(--aqua-glass);
+  border: 1px solid var(--aqua-border);
+  border-radius: var(--aqua-radius-lg);
+  box-shadow: var(--aqua-shadow-sm), var(--aqua-shadow-glass);
+  padding: var(--aqua-space-4);
+}
+
+@mixin song-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 var(--aqua-space-5);
+  font-family: var(--aqua-font-sans);
+  border-radius: var(--aqua-radius-sm);
+  cursor: pointer;
+  transition: background var(--aqua-duration-fast) var(--aqua-ease),
+    color var(--aqua-duration-fast) var(--aqua-ease),
+    box-shadow var(--aqua-duration-fast) var(--aqua-ease);
+}
+
+@mixin song-btn-primary {
+  @include song-btn;
+  background-image: var(--aqua-tex-ice);
+  background-color: var(--aqua-primary);
+  border: 1px solid var(--aqua-primary);
+  color: #FFFFFF;
+  box-shadow: var(--aqua-shadow-sm);
+}
+
+@mixin song-serif {
+  font-family: var(--aqua-font-display);
+  color: var(--aqua-heading);
+  letter-spacing: var(--aqua-ls-wide);
+}
+
+@mixin song-divider {
+  height: 1px;
+  background: var(--aqua-divider);
+  margin: var(--aqua-space-4) 0;
+}
+
+@mixin song-material-porcelain {
+  background-color: var(--aqua-glass);
+  background-image: var(--aqua-tex-glass);
+  box-shadow: var(--aqua-shadow-glass), var(--aqua-shadow-sm);
+}
+
+@mixin song-material-wood {
+  background-color: var(--aqua-primary-deep);
+  background-image: var(--aqua-tex-ice);
+  color: #FFFFFF;
+}
+
+@mixin song-material-paper {
+  background-color: var(--aqua-bg-region);
+  background-image: var(--aqua-tex-water);
+}
+
+@mixin song-material-stone {
+  background-color: var(--aqua-bg-product);
+  background-image: var(--aqua-tex-water);
+}
+
+@mixin song-hero {
+  position: relative;
+  background-color: var(--aqua-bg-product);
+  background-image: var(--aqua-tex-water);
+  border: 1px solid var(--aqua-border);
+  border-radius: var(--aqua-radius-lg);
+  overflow: hidden;
+  box-shadow: var(--aqua-shadow-md);
+}
+

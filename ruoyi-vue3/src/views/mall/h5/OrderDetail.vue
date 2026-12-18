@@ -9,8 +9,11 @@
 
       <div class="od-block">
         <div v-for="it in order.items || []" :key="it.productId" class="od-item">
+          <el-image class="od-item-img" :src="it.image || defaultImg" fit="cover">
+            <template #error><AquaImageEmpty text="暂无图片" /></template>
+          </el-image>
           <span class="item-name">{{ it.productName }}</span>
-          <span>¥{{ it.price }} × {{ it.quantity }}</span>
+          <span class="item-price">¥{{ it.price }} × {{ it.quantity }}</span>
         </div>
         <div class="od-amount">
           实付：<span>¥{{ order.payAmount || order.totalAmount }}</span>
@@ -75,12 +78,14 @@ import { ElMessageBox, ElMessage } from 'element-plus'
 import { getMyOrder, confirmReceive } from '@/api/mall/order'
 import { listMyAftersales } from '@/api/mall/aftersale'
 import { ORDER_STATUS, isInReceiveWindow } from './mall-constants'
+import AquaImageEmpty from '@/components/AquaImageEmpty.vue'
 
 const route = useRoute()
 const router = useRouter()
 const orderId = route.params.id
 const loading = ref(true)
 const order = ref({})
+const defaultImg = 'data:image/svg+xml;charset=UTF-8,%3Csvg xmlns="http://www.w3.org/2000/svg" width="100" height="100"%3E%3Crect width="100%25" height="100%25" fill="%23f0f0f0"/%3E%3C/svg%3E'
 const aftersaleReason = ref('')
 const refundStatus = ref(0)
 
@@ -124,8 +129,10 @@ onMounted(load)
 .od-no { font-size: 12px; color: var(--song-ink-muted); }
 .od-block { background: var(--song-bg-paper); padding: 14px; border-radius: var(--song-radius-md); margin-top: 10px; }
 .od-block-title { font-size: 14px; font-weight: 600; margin-bottom: 10px; }
-.od-item { display: flex; justify-content: space-between; font-size: 13px; padding: 5px 0; }
+.od-item { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 5px 0; }
+.od-item-img { flex: none; width: 44px; height: 44px; border-radius: var(--song-radius-sm); background: var(--song-bg-paper); overflow: hidden; }
 .item-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item-price { flex: none; color: var(--song-ink-soft); }
 .od-amount { text-align: right; margin-top: 10px; font-size: 13px; }
 .od-amount span { color: var(--song-ink-dai); font-size: 18px; font-weight: 700; }
 .od-line { font-size: 13px; color: var(--song-ink-soft); padding: 3px 0; }

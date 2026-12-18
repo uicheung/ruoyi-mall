@@ -75,6 +75,9 @@ public class MallReadService
             iv.setProductName(i.getProductName());
             iv.setPrice(i.getPrice());
             iv.setQuantity(i.getQuantity());
+            // 商品主图：mall_order_item 未落库 image，按 productId 实时投影（与 toStockVO 取商品名一致）
+            MallProduct p = productMapper.selectProductById(i.getProductId());
+            if (p != null) iv.setImage(p.getImage());
             items.add(iv);
         }
         vo.setItems(items);

@@ -1,11 +1,15 @@
 package com.ruoyi.mall.config;
 
 import com.ruoyi.mall.aftersale.MallAftersaleService;
+import com.ruoyi.mall.cart.MallCartService;
+import com.ruoyi.mall.mapper.MallProductMapper;
+import com.ruoyi.mall.mapper.MallStockMapper;
 import com.ruoyi.mall.inventory.MallStockService;
 import com.ruoyi.mall.member.MallMemberService;
 import com.ruoyi.mall.order.AutoReceiveJob;
 import com.ruoyi.mall.order.MallOrderService;
 import com.ruoyi.mall.repository.AddressRepository;
+import com.ruoyi.mall.repository.CartRepository;
 import com.ruoyi.mall.repository.AftersaleRepository;
 import com.ruoyi.mall.repository.MemberRepository;
 import com.ruoyi.mall.repository.OrderRepository;
@@ -62,6 +66,14 @@ public class MallProductionConfig
     public MallMemberService mallMemberService(MemberRepository memberRepository)
     {
         return new MallMemberService(memberRepository);
+    }
+
+    @Bean
+    public MallCartService mallCartService(CartRepository cartRepository,
+                                           MallProductMapper productMapper,
+                                           MallStockMapper stockMapper)
+    {
+        return new MallCartService(cartRepository, productMapper, stockMapper);
     }
 
     @Bean

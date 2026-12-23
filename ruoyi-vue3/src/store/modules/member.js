@@ -1,5 +1,6 @@
 import { login, logout, getProfile } from '@/api/mall/member'
 import { getMemberToken, setMemberToken, removeMemberToken } from '@/utils/memberAuth'
+import { mergeLocalCartOnLogin } from '@/views/mall/h5/cart-helper'
 
 const useMemberStore = defineStore(
   'member',
@@ -22,7 +23,8 @@ const useMemberStore = defineStore(
             this.memberToken = token
             this.memberId = data.memberId
             this.nickName = data.nickName || ''
-            resolve(res)
+            // 登录后把未登录期间暂存的本地购物车合并到数据库
+            mergeLocalCartOnLogin().finally(() => resolve(res))
           }).catch(error => {
             reject(error)
           })

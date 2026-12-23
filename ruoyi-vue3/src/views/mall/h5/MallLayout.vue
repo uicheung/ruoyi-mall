@@ -1,17 +1,18 @@
 <template>
-  <div class="mall-h5 song-scope">
-    <div class="mall-navbar song-nav">
+  <div class="mall-h5 glass-scope">
+    <div class="mall-navbar" :class="{ 'is-scrolled': isScrolled }">
       <span v-if="showBack" class="mall-navbar-back" @click="goBack">
         <el-icon><ArrowLeft /></el-icon>
       </span>
       <span class="mall-navbar-title">{{ title }}</span>
     </div>
 
-    <div class="mall-content">
+    <div class="mall-content" @scroll="onScroll">
       <router-view />
     </div>
 
-    <div v-if="showTabbar" class="mall-tabbar">
+    <div v-if="showTabbar" ref="tabbarRef" class="mall-tabbar" :class="{ 'is-scrolled': isScrolled }">
+      <div class="mall-tab-dock-indicator" :style="{ '--glass-dock-x': dockIndicatorX + 'px' }" aria-hidden="true" />
       <div
         v-for="tab in tabs"
         :key="tab.path"
@@ -29,7 +30,7 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ArrowLeft } from '@element-plus/icons-vue'
 import { getMemberToken } from '@/utils/memberAuth'
@@ -67,4 +68,47 @@ const goBack = () => {
   if (window.history.length > 1) router.back()
   else router.push('/m/home')
 }
+
+// 液态玻璃滚动激活态：滚动超过 12px 提升模糊与高光
+const isScrolled = ref(false)
+const onScroll = (e) => {
+  isScrolled.value = (e?.target?.scrollTop ?? window.scrollY) > 12
+}
+const onWindowScroll = () => {
+  isScrolled.value = window.scrollY > 12
+}
+
+// 浮动 Dock 选中胶囊弹性跟随
+const tabbarRef = ref(null)
+const dockIndicatorX = ref(0)
+const updateDockIndicator = () => {
+  const dock = tabbarRef.value
+  if (!dock) return
+  const active = dock.querySelector('.mall-tabbar-item.is-active')
+  if (!active) return
+  const dockRect = dock.getBoundingClientRect()
+  const itemRect = active.getBoundingClientRect()
+  const indicatorWidth = 58
+  dockIndicatorX.value = Math.round(itemRect.left - dockRect.left + (itemRect.width - indicatorWidth) / 2)
+}
+
+onMounted(() => {
+  window.addEventListener('scroll', onWindowScroll, { passive: true })
+  onWindowScroll()
+  nextTick(updateDockIndicator)
+  window.addEventListener('resize', updateDockIndicator, { passive: true })
+})
+
+watch(
+  () => route.path,
+  () => {
+    isScrolled.value = false
+    nextTick(updateDockIndicator)
+  }
+)
+
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', onWindowScroll)
+  window.removeEventListener('resize', updateDockIndicator)
+})
 </script>

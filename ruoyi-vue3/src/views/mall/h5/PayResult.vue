@@ -1,17 +1,19 @@
 <template>
   <div class="result-page">
-    <div class="result-icon" :class="{ success: result.success, fail: !result.success }">
-      <el-icon :size="46"><component :is="result.success ? CircleCheckFilled : CircleCloseFilled" /></el-icon>
+    <div class="result-card glass-card">
+      <div class="result-icon" :class="{ success: result.success, fail: !result.success }">
+        <el-icon :size="46"><component :is="result.success ? CircleCheckFilled : CircleCloseFilled" /></el-icon>
+      </div>
+      <div class="result-title">{{ result.success ? '支付成功' : '支付失败' }}</div>
+      <div class="result-msg">{{ result.msg }}</div>
+      <div v-if="!result.success && isStockShort" class="stock-alert">库存不足，订单已回滚，库存无变动，可重新支付。</div>
+      <div class="result-status">订单状态：{{ statusMeta.label }}</div>
     </div>
-    <div class="result-title song-title">{{ result.success ? '支付成功' : '支付失败' }}</div>
-    <div class="result-msg">{{ result.msg }}</div>
-    <div v-if="!result.success && isStockShort" class="stock-alert">库存不足，订单已回滚，库存无变动，可重新支付。</div>
-    <div class="result-status">订单状态：{{ statusMeta.label }}</div>
 
     <div class="result-actions">
-      <el-button type="primary" @click="$router.push('/m/order/' + orderId)">查看订单</el-button>
-      <el-button v-if="!result.success" @click="$router.push('/m/pay/' + orderId)">重新支付</el-button>
-      <el-button @click="$router.push('/m/home')">返回首页</el-button>
+      <el-button type="primary" class="glass-btn-primary" @click="$router.push('/m/order/' + orderId)">查看订单</el-button>
+      <el-button v-if="!result.success" class="glass-btn-secondary" @click="$router.push('/m/pay/' + orderId)">重新支付</el-button>
+      <el-button class="glass-btn-secondary" @click="$router.push('/m/home')">返回首页</el-button>
     </div>
   </div>
 </template>
@@ -53,13 +55,56 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.result-page { text-align: center; padding: 50px 10px; }
-.result-icon { margin-bottom: 12px; }
-.result-icon.success { color: var(--song-success); }
-.result-icon.fail { color: var(--song-danger); }
-.result-title { font-family: var(--song-font-serif); color: var(--song-ink-dai); }
-.result-msg { color: var(--song-ink-soft); font-size: 14px; margin-top: 8px; }
-.stock-alert { color: var(--song-danger); background: var(--song-danger-soft); padding: 10px; border-radius: var(--song-radius-md); margin-top: 12px; font-size: 13px; }
-.result-status { color: var(--song-ink-muted); font-size: 13px; margin-top: 12px; }
-.result-actions { margin-top: 30px; display: flex; flex-direction: column; gap: 10px; max-width: 260px; margin-left: auto; margin-right: auto; }
+.result-page { text-align: center; padding: var(--glass-space-6) var(--glass-space-3); }
+.result-card { padding: var(--glass-space-6) var(--glass-space-4); }
+.result-icon {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto var(--glass-space-4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: var(--glass-tinted-bg);
+  background-image: var(--glass-specular);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-edge-highlight);
+}
+.result-icon.success { color: var(--glass-success); }
+.result-icon.fail { color: var(--glass-danger); }
+.result-title {
+  font-family: var(--glass-font-display);
+  font-size: var(--glass-fs-2xl);
+  font-weight: 700;
+  line-height: var(--glass-lh-tight);
+  color: var(--glass-text);
+  background: var(--glass-surface-solid-strong);
+  border-radius: var(--glass-radius-sm);
+  padding: var(--glass-space-2) var(--glass-space-4);
+  display: inline-block;
+}
+.result-msg { color: var(--glass-text-secondary); font-size: var(--glass-fs-base); margin-top: var(--glass-space-3); }
+.stock-alert {
+  color: var(--glass-danger);
+  background: var(--glass-danger-bg);
+  border: 1px solid var(--glass-danger);
+  padding: var(--glass-space-3);
+  border-radius: var(--glass-radius-sm);
+  margin-top: var(--glass-space-3);
+  font-size: var(--glass-fs-base);
+  font-weight: 600;
+  line-height: var(--glass-lh-base);
+}
+.result-status { color: var(--glass-text-secondary); font-size: var(--glass-fs-base); margin-top: var(--glass-space-3); }
+.result-actions { margin-top: var(--glass-space-6); display: flex; flex-direction: column; gap: var(--glass-space-3); max-width: 260px; margin-left: auto; margin-right: auto; }
+.glass-btn-secondary {
+  height: var(--glass-touch-min);
+  min-height: var(--glass-touch-min);
+  padding: 0 var(--glass-space-5);
+  border-radius: var(--glass-radius-pill);
+  background: var(--glass-surface-solid-strong);
+  border: 1px solid var(--glass-border-strong);
+  color: var(--glass-brand-deep);
+  font-size: var(--glass-fs-md);
+}
 </style>

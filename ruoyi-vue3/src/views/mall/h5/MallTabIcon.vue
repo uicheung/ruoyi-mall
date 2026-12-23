@@ -6,7 +6,7 @@
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
     stroke="currentColor"
-    :stroke-width="active ? 1.7 : 1.35"
+    :stroke-width="active ? 1.8 : 1.4"
     stroke-linecap="round"
     stroke-linejoin="round"
     aria-hidden="true"
@@ -62,10 +62,22 @@ defineProps({
   display: block;
   width: 24px;
   height: 24px;
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), stroke-width 0.3s ease;
+  color: var(--glass-text-muted);
+  transition: transform var(--glass-duration, 280ms) var(--glass-ease-spring, cubic-bezier(0.34, 1.56, 0.64, 1)),
+    color var(--glass-duration-fast, 160ms) var(--glass-ease, ease),
+    stroke-width var(--glass-duration, 280ms) var(--glass-ease, ease);
 }
 
 .mall-tab-icon.is-active {
+  color: var(--glass-brand-deep, #397F8A);
   transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mall-tab-icon,
+  .mall-tab-icon.is-active {
+    transform: none;
+    transition: opacity 120ms linear;
+  }
 }
 </style>

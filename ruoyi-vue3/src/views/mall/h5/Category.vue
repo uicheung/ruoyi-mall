@@ -15,11 +15,13 @@
         <el-skeleton v-if="loading" :rows="5" animated />
         <el-empty v-else-if="!products.length" description="暂无上架商品" :image-size="70" />
         <div v-else class="goods-list">
-          <div v-for="p in filteredProducts" :key="p.productId" class="goods-item" @click="goDetail(p)">
-            <el-image class="goods-img" :src="p.image || defaultImg" fit="cover">
-              <template #error><AquaImageEmpty text="暂无图片" /></template>
-            </el-image>
-            <div class="goods-info">
+          <div v-for="p in filteredProducts" :key="p.productId" class="goods-item glass-card" @click="goDetail(p)">
+            <div class="goods-media glass-readability-island">
+              <el-image class="goods-img" :src="p.image || defaultImg" fit="cover">
+                <template #error><AquaImageEmpty text="暂无图片" /></template>
+              </el-image>
+            </div>
+            <div class="goods-info glass-readability-island">
               <div class="goods-name">{{ p.productName }}</div>
               <div class="goods-desc">{{ p.subTitle }}</div>
               <div class="goods-bottom">
@@ -87,16 +89,97 @@ onMounted(() => { loadCategories(); loadProducts() })
 
 <style scoped>
 .cate-page { height: calc(100vh - 160px); }
-.cate-wrap { display: flex; height: 100%; background: var(--song-bg-paper); border-radius: var(--song-radius-md); overflow: hidden; }
-.cate-left { width: 92px; flex-shrink: 0; background: var(--song-bg-warm-gray); overflow-y: auto; }
-.cate-item { padding: 14px 6px; text-align: center; font-size: var(--song-fs-base); cursor: pointer; color: var(--song-ink-soft); border-left: 2px solid transparent; }
-.cate-item.active { background: var(--song-bg-paper); color: var(--song-brand-celadon-deep); font-weight: 600; border-left-color: var(--song-brand-celadon-deep); }
-.cate-right { flex: 1; padding: var(--song-space-3); overflow-y: auto; }
-.goods-item { display: flex; gap: var(--song-space-3); padding: var(--song-space-3) 0; border-bottom: 1px solid var(--song-divider); cursor: pointer; }
-.goods-img { width: 80px; height: 80px; border-radius: var(--song-radius-sm); flex-shrink: 0; }
-.goods-info { flex: 1; min-width: 0; }
-.goods-name { font-size: var(--song-fs-base); font-weight: 500; color: var(--song-ink); font-family: var(--song-font-serif); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.goods-desc { font-size: var(--song-fs-sm); color: var(--song-ink-muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.goods-bottom { display: flex; align-items: center; justify-content: space-between; margin-top: var(--song-space-2); }
-.goods-price { color: var(--song-ink-dai); font-weight: 700; font-size: var(--song-fs-lg); font-family: var(--song-font-sans); font-variant-numeric: tabular-nums; }
+.cate-wrap {
+  display: flex;
+  height: 100%;
+  background-color: var(--glass-regular-bg);
+  background-image: var(--glass-specular);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--glass-radius-md);
+  box-shadow: var(--glass-shadow-sm), var(--glass-edge-highlight);
+  overflow: hidden;
+}
+
+/* 左类目列：≤96px，项热区 ≥44px，选中态 Tinted Glass 胶囊 */
+.cate-left {
+  width: 92px;
+  flex-shrink: 0;
+  background-color: var(--glass-canvas-alt);
+  overflow-y: auto;
+  padding: var(--glass-space-1);
+  box-sizing: border-box;
+}
+.cate-item {
+  min-height: var(--glass-touch-min);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--glass-space-2) var(--glass-space-1);
+  text-align: center;
+  font-size: var(--glass-fs-base);
+  color: var(--glass-text-secondary);
+  border-radius: var(--glass-radius-pill);
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: transform var(--glass-duration-press) var(--glass-motion-spring),
+              background-color var(--glass-duration-fast) var(--glass-ease);
+}
+.cate-item:active { transform: scale(0.96); }
+.cate-item.active {
+  background-color: var(--glass-tinted-deep-bg);
+  background-image: var(--glass-specular);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-edge-highlight);
+  color: var(--glass-text-on-brand);
+  font-weight: 600;
+}
+
+.cate-right { flex: 1; min-width: 0; padding: var(--glass-space-3); overflow-y: auto; }
+.cate-right :deep(.el-input__wrapper) {
+  background-color: var(--glass-surface-solid-strong);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.goods-list { display: flex; flex-direction: column; gap: var(--glass-space-3); margin-top: var(--glass-space-3); }
+.goods-item {
+  display: flex;
+  gap: var(--glass-space-3);
+  padding: var(--glass-space-2);
+  cursor: pointer;
+  transition: transform var(--glass-duration-press) var(--glass-motion-spring);
+}
+.goods-item:active { transform: scale(0.98); }
+.goods-media {
+  background-color: var(--glass-product-bg);
+  flex-shrink: 0;
+  overflow: hidden;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.goods-img { width: 80px; height: 80px; border-radius: var(--glass-radius-sm); display: block; }
+.goods-info { flex: 1; min-width: 0; padding: var(--glass-space-1) var(--glass-space-2); }
+.goods-name {
+  font-size: var(--glass-fs-base);
+  font-weight: 500;
+  color: var(--glass-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.goods-desc {
+  font-size: var(--glass-fs-sm);
+  color: var(--glass-text-secondary);
+  margin-top: var(--glass-space-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.goods-bottom { display: flex; align-items: center; justify-content: space-between; gap: var(--glass-space-1); margin-top: var(--glass-space-2); }
+.goods-price {
+  color: var(--glass-price);
+  font-family: var(--glass-font-display);
+  font-weight: 700;
+  font-size: var(--glass-fs-lg);
+  font-variant-numeric: tabular-nums;
+}
 </style>

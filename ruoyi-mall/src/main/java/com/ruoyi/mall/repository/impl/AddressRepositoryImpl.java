@@ -16,7 +16,7 @@ import java.util.List;
  * <p>写操作一律带 member_id 条件；计数只认 del_flag='0'；所有按ID查询走 selectByIdAndMember。</p>
  */
 @Repository
-public class AddressRepositoryImpl implements AddressRepository
+class AddressRepositoryImpl implements AddressRepository
 {
     @Autowired
     private MallAddressMapper addressMapper;

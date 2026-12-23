@@ -2,36 +2,40 @@
   <div class="as-page">
     <el-skeleton v-if="loading" :rows="6" animated />
     <template v-else-if="canApply">
-      <div class="as-block">
-        <div class="as-block-title">申请售后的订单</div>
-        <div class="as-line">订单号：{{ order.orderNo }}</div>
-        <div v-for="it in order.items || []" :key="it.productId" class="as-line">
-          {{ it.productName }} × {{ it.quantity }}
+      <div class="as-block glass-card">
+        <div class="as-island glass-readability-island">
+          <div class="as-block-title">申请售后的订单</div>
+          <div class="as-line">订单号：{{ order.orderNo }}</div>
+          <div v-for="it in order.items || []" :key="it.productId" class="as-line">
+            {{ it.productName }} × {{ it.quantity }}
+          </div>
+          <div class="as-line">订单金额：¥{{ order.totalAmount }}</div>
         </div>
-        <div class="as-line">订单金额：¥{{ order.totalAmount }}</div>
       </div>
 
-      <div class="as-block">
-        <div class="as-block-title">退款类型 <span class="req">*必填</span></div>
-        <el-form ref="formRef" :model="form" :rules="rules" label-width="0">
-          <el-form-item prop="type" label="退款类型" class="type-item">
-            <el-radio-group v-model="form.type">
-              <el-radio value="ONLY_REFUND">仅退款</el-radio>
-              <el-radio value="RETURN_REFUND">退货退款</el-radio>
-            </el-radio-group>
-          </el-form-item>
-          <el-form-item prop="reason" class="reason-item">
-            <div class="as-block-title reason-title">退款原因 <span class="req">*必填</span></div>
-            <el-input v-model="form.reason" type="textarea" :rows="5" maxlength="500" show-word-limit placeholder="请填写退款原因" />
-          </el-form-item>
-        </el-form>
-        <div v-if="form.type === 'RETURN_REFUND'" class="as-return-tip">审核通过后需将商品寄回，请保持商品完好。</div>
+      <div class="as-block glass-card">
+        <div class="as-island glass-readability-island">
+          <div class="as-block-title">退款类型 <span class="req">*必填</span></div>
+          <el-form ref="formRef" :model="form" :rules="rules" label-width="0">
+            <el-form-item prop="type" label="退款类型" class="type-item">
+              <el-radio-group v-model="form.type" class="glass-segmented">
+                <el-radio value="ONLY_REFUND" class="glass-segment">仅退款</el-radio>
+                <el-radio value="RETURN_REFUND" class="glass-segment">退货退款</el-radio>
+              </el-radio-group>
+            </el-form-item>
+            <el-form-item prop="reason" class="reason-item">
+              <div class="as-block-title reason-title">退款原因 <span class="req">*必填</span></div>
+              <el-input v-model="form.reason" type="textarea" :rows="5" maxlength="500" show-word-limit placeholder="请填写退款原因" />
+            </el-form-item>
+          </el-form>
+          <div v-if="form.type === 'RETURN_REFUND'" class="as-return-tip">审核通过后需将商品寄回，请保持商品完好。</div>
+        </div>
       </div>
 
-      <el-button type="primary" class="as-submit" :loading="submitting" :disabled="submitting" @click="submit">{{ submitText }}</el-button>
+      <el-button type="primary" class="as-submit glass-btn-primary" :loading="submitting" :disabled="submitting" @click="submit">{{ submitText }}</el-button>
     </template>
     <el-empty v-else :description="tip">
-      <el-button type="primary" @click="$router.push('/m/order/' + orderId)">返回订单详情</el-button>
+      <el-button type="primary" class="glass-btn-primary" @click="$router.push('/m/order/' + orderId)">返回订单详情</el-button>
     </el-empty>
   </div>
 </template>
@@ -116,15 +120,69 @@ onMounted(load)
 </script>
 
 <style scoped>
-.as-page { padding: 4px; }
-.as-block { background: var(--song-bg-paper); padding: 14px; border-radius: var(--song-radius-md); margin-bottom: 10px; }
-.as-block-title { font-size: 14px; font-weight: 600; margin-bottom: 10px; font-family: var(--song-font-serif); }
-.req { color: var(--song-danger); font-size: 12px; font-weight: normal; }
-.as-line { font-size: 13px; color: var(--song-ink-soft); padding: 3px 0; }
-.as-submit { width: 100%; }
+.as-page { padding: 0 0 4px; }
+.as-block { padding: var(--glass-space-3); margin-bottom: var(--glass-space-3); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.as-island { padding: var(--glass-space-4); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.as-block-title { font-size: var(--glass-fs-base); font-weight: 600; margin-bottom: var(--glass-space-3); color: var(--glass-text); font-family: var(--glass-font-display); }
+.req { color: var(--glass-danger); font-size: var(--glass-fs-sm); font-weight: normal; }
+.as-line { font-size: var(--glass-fs-base); color: var(--glass-text-secondary); padding: var(--glass-space-1) 0; }
+
+.as-submit { width: 100%; margin-top: var(--glass-space-2); }
 .type-item :deep(.el-form-item__label) { display: none; }
-.type-item :deep(.el-radio) { margin-right: 18px; height: 32px; }
+
+/* §3.7 玻璃分段胶囊，每项热区 ≥44px，枚举值 ONLY_REFUND / RETURN_REFUND 不变 */
+.glass-segmented {
+  display: flex;
+  width: 100%;
+  gap: var(--glass-space-2);
+  padding: var(--glass-space-1);
+  border-radius: var(--glass-radius-pill);
+  background: var(--glass-regular-bg);
+  background-image: var(--glass-specular);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-edge-highlight);
+  box-sizing: border-box;
+}
+.glass-segment {
+  flex: 1;
+  margin: 0 !important;
+  min-height: var(--glass-touch-min);
+  height: var(--glass-touch-min);
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--glass-space-3);
+  border-radius: var(--glass-radius-pill);
+  background: var(--glass-surface-solid);
+  border: 1px solid var(--glass-border-strong);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition: transform var(--glass-duration-press) var(--glass-motion-spring),
+              background-color var(--glass-duration-fast) var(--glass-ease),
+              color var(--glass-duration-fast) var(--glass-ease);
+}
+.glass-segment:active { transform: scale(0.96); }
+.glass-segment :deep(.el-radio__input) { display: none; }
+.glass-segment :deep(.el-radio__label) { padding-left: 0; color: var(--glass-text-secondary); font-size: var(--glass-fs-base); font-weight: 600; }
+.glass-segment.is-checked {
+  background: var(--glass-tinted-deep-bg);
+  background-image: var(--glass-specular);
+  border-color: var(--glass-border);
+  box-shadow: var(--glass-edge-highlight);
+}
+.glass-segment.is-checked :deep(.el-radio__label) { color: var(--glass-text-on-brand); }
+
 .reason-item { margin-bottom: 0; }
-.reason-title { margin-bottom: 6px; }
-.as-return-tip { font-size: 12px; color: var(--song-ink-muted); margin-top: 10px; }
+.reason-title { margin-bottom: var(--glass-space-2); }
+.as-return-tip {
+  font-size: var(--glass-fs-sm);
+  color: var(--glass-text-secondary);
+  background: var(--glass-tag-neutral-bg);
+  border: 1px solid var(--glass-border-strong);
+  padding: var(--glass-space-3);
+  border-radius: var(--glass-radius-sm);
+  margin-top: var(--glass-space-3);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
 </style>

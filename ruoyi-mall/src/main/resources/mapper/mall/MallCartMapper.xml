@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.mall.mapper.MallCartMapper">
+
+    <resultMap type="MallCart" id="MallCartResult">
+        <id     property="cartId"     column="cart_id"     />
+        <result property="memberId"   column="member_id"   />
+        <result property="productId"  column="product_id"  />
+        <result property="quantity"   column="quantity"    />
+        <result property="selected"   column="selected"    />
+        <result property="createTime" column="create_time" />
+        <result property="updateTime" column="update_time" />
+    </resultMap>
+
+    <sql id="selectCartVo">
+        select cart_id, member_id, product_id, quantity, selected, create_time, update_time
+        from mall_cart
+    </sql>
+
+    <select id="selectByMemberId" parameterType="Long" resultMap="MallCartResult">
+        <include refid="selectCartVo"/>
+        where member_id = #{memberId}
+        order by create_time desc, cart_id desc
+    </select>
+
+    <select id="selectByMemberAndProduct" resultMap="MallCartResult">
+        <include refid="selectCartVo"/>
+        where member_id = #{memberId} and product_id = #{productId}
+    </select>
+
+    <insert id="insertCart" parameterType="MallCart" useGeneratedKeys="true" keyProperty="cartId">
+        insert into mall_cart(member_id, product_id, quantity, selected, create_time)
+        values(#{memberId}, #{productId}, #{quantity}, #{selected}, sysdate())
+    </insert>
+
+    <update id="updateQuantity">
+        update mall_cart
+           set quantity = #{quantity}, update_time = sysdate()
+         where member_id = #{memberId} and product_id = #{productId}
+    </update>
+
+    <update id="updateSelected">
+        update mall_cart
+           set selected = #{selected}, update_time = sysdate()
+         where member_id = #{memberId} and product_id = #{productId}
+    </update>
+
+    <update id="updateSelectedAll">
+        update mall_cart
+           set selected = #{selected}, update_time = sysdate()
+         where member_id = #{memberId}
+    </update>
+
+    <delete id="deleteByMemberAndProduct">
+        delete from mall_cart
+         where member_id = #{memberId} and product_id = #{productId}
+    </delete>
+
+    <delete id="deleteSelected">
+        delete from mall_cart
+         where member_id = #{memberId} and selected = '1'
+    </delete>
+
+    <delete id="deleteByMemberId">
+        delete from mall_cart
+         where member_id = #{memberId}
+    </delete>
+
+</mapper>

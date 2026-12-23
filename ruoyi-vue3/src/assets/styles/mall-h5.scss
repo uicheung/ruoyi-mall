@@ -1,180 +1,708 @@
-/* H5 商城移动端公共样式：桌面居中预览、移动端满宽（AQUA SUMMER 夏日冰透） */
-@import '@/assets/styles/song-porcelain.scss';
+/* =============================================================================
+ * H5 商城移动端公共样式 — iOS 26/27 Liquid Glass 液态玻璃外壳
+ * -----------------------------------------------------------------------------
+ * 桌面居中预览 480px、移动端满宽；保留 safe-area 逻辑。
+ * 光学分层：L1 强玻璃（Navbar / Dock / 胶囊按钮）· L2 弱玻璃（卡片）
+ *           L3 实底可读性岛（正文 / 价格 / 输入 / 商品图）· L4 环境光晕基底
+ * ========================================================================== */
+@use './aqua-tokens.scss' as *;
+@use './glass-tokens.scss' as *;
+
+/* ---- L4 页面基底：冰川白 + 极淡 AQUA 光晕，无模糊 ---- */
+.glass-scope {
+  min-height: 100vh;
+  background-color: var(--glass-canvas);
+  background-image: var(--glass-tex-ambient);
+  color: var(--glass-text);
+  font-family: var(--glass-font-sans);
+  font-size: var(--glass-fs-base);
+  line-height: var(--glass-lh-base);
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+
+  /* Element Plus 全局品牌变量覆盖（防止默认蓝/红/绿） */
+  --el-color-primary: var(--glass-brand);
+  --el-color-primary-light-3: var(--glass-brand-ice);
+  --el-color-primary-dark-2: var(--glass-brand-deep);
+  --el-color-success: var(--glass-success);
+  --el-color-warning: var(--glass-warning);
+  --el-color-danger: var(--glass-danger);
+  --el-text-color-primary: var(--glass-text);
+  --el-text-color-regular: var(--glass-text-secondary);
+  --el-text-color-placeholder: var(--glass-text-muted);
+  --el-border-color: var(--glass-border-strong);
+  --el-border-radius-base: var(--glass-radius-sm);
+  --el-font-family: var(--glass-font-sans);
+}
 
 .mall-h5 {
-  @include song-page;
-
-  max-width: 480px;
+  max-width: var(--glass-content-max);
   margin: 0 auto;
   position: relative;
-  box-shadow: var(--song-shadow-md);
+  isolation: isolate;
   display: flex;
   flex-direction: column;
+  box-shadow: var(--glass-shadow-md);
 
-  /* 顶部导航栏 */
+  /* ---- §3.1 悬浮胶囊 Navbar：top 8px / left 12px / right 12px / height 48px ---- */
   .mall-navbar {
-    height: 44px;
+    position: sticky;
+    top: var(--glass-space-2);
+    z-index: 20;
+    left: var(--glass-space-3);
+    right: var(--glass-space-3);
+    height: 48px;
+    margin: var(--glass-space-2) var(--glass-space-3) 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    background: var(--song-bg-glass);
-    border-bottom: 1px solid var(--song-divider);
-    box-shadow: var(--song-shadow-sm);
-    backdrop-filter: blur(10px); /* 顶部导航用轻微磨砂玻璃，滚动时更明显 */
+    border-radius: var(--glass-radius-nav);
+    background-color: var(--glass-regular-bg);
+    background-image: var(--glass-specular), var(--glass-tex-lens);
+    -webkit-backdrop-filter: blur(var(--glass-blur-lg)) saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur-lg)) saturate(var(--glass-saturate));
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow-md), var(--glass-edge-highlight);
+    transition: box-shadow var(--glass-motion-duration) var(--glass-ease),
+                background-color var(--glass-motion-duration) var(--glass-ease);
+
+    /* 滚动激活：光学厚度随内容靠近而显现 */
+    &.is-scrolled {
+      background-color: rgba(255, 255, 255, 0.86);
+      box-shadow: var(--glass-shadow-dock), var(--glass-edge-highlight), var(--glass-specular);
+    }
 
     .mall-navbar-back {
       position: absolute;
-      left: 8px;
+      left: var(--glass-space-1);
+      top: 50%;
+      transform: translateY(-50%);
+      width: var(--glass-touch-min);
+      height: var(--glass-touch-min);
       font-size: 20px;
       cursor: pointer;
       display: flex;
       align-items: center;
+      justify-content: center;
+      border-radius: var(--glass-radius-pill);
+      color: var(--glass-text);
+      background: var(--glass-surface-solid);
+      box-shadow: var(--glass-edge-highlight);
+      transition: transform var(--glass-duration-press) var(--glass-motion-spring);
+
+      &:active {
+        transform: translateY(-50%) scale(0.94);
+      }
     }
 
     .mall-navbar-title {
-      font-size: 15px;
-      font-weight: 500;
-      color: var(--song-ink-dai);
-      font-family: var(--song-font-serif);
-      letter-spacing: var(--song-ls-wide);
+      font-size: var(--glass-fs-md);
+      font-weight: 600;
+      color: var(--glass-text);
+      font-family: var(--glass-font-display);
+      letter-spacing: var(--glass-ls-wide);
+      line-height: var(--glass-lh-tight);
+      padding: var(--glass-space-1) var(--glass-space-4);
+      border-radius: var(--glass-radius-sm);
+      background: var(--glass-surface-solid);
     }
   }
 
-  /* 页面内容区，底部留出 TabBar 高度 */
+  /* ---- 页面内容区：顶部 8px、底部为浮动 Dock 留出 94px + safe-area ---- */
   .mall-content {
     flex: 1;
-    padding: 12px;
-    padding-bottom: calc(60px + env(safe-area-inset-bottom));
+    padding: var(--glass-space-2) var(--glass-space-4) calc(94px + env(safe-area-inset-bottom));
+    box-sizing: border-box;
   }
 
-  /* 底部 TabBar */
+  /* ---- §3.2 浮动 TabBar Dock ---- */
   .mall-tabbar {
     position: fixed;
-    bottom: 0;
     left: 50%;
     transform: translateX(-50%);
-    width: 100%;
-    max-width: 480px;
-    height: calc(56px + env(safe-area-inset-bottom));
-    padding-bottom: env(safe-area-inset-bottom);
+    bottom: calc(8px + env(safe-area-inset-bottom));
+    width: calc(100% - 24px);
+    max-width: 456px;
+    height: 62px;
+    padding: 0 var(--glass-space-2);
     display: flex;
+    align-items: center;
     box-sizing: border-box;
-    background-color: var(--song-bg-paper);
-    background-image: var(--song-tex-paper);
-    border-top: 1px solid var(--song-divider);
     z-index: 100;
+    border-radius: var(--glass-radius-dock);
+    background-color: var(--glass-regular-bg);
+    background-image: var(--glass-specular), var(--glass-tex-lens);
+    -webkit-backdrop-filter: blur(var(--glass-blur-lg)) saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur-lg)) saturate(var(--glass-saturate));
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow-dock), var(--glass-edge-highlight);
+    transition: box-shadow var(--glass-motion-duration) var(--glass-ease);
+
+    &.is-scrolled {
+      box-shadow: var(--glass-shadow-lg), var(--glass-edge-highlight);
+    }
+
+    /* Clear Glass 选中胶囊，弹性跟随各 Tab */
+    .mall-tab-dock-indicator {
+      position: absolute;
+      top: 50%;
+      left: var(--glass-space-2);
+      width: 58px;
+      height: 44px;
+      border-radius: var(--glass-radius-pill);
+      background: var(--glass-clear-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-edge-highlight), var(--glass-specular);
+      transform: translate3d(var(--glass-dock-x, 0px), -50%, 0);
+      transition: transform var(--glass-duration-sheet) var(--glass-motion-spring);
+      pointer-events: none;
+      z-index: 0;
+
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
+    }
 
     .mall-tabbar-item {
+      position: relative;
+      z-index: 1;
       flex: 1;
+      min-width: 0;
+      min-height: var(--glass-touch-min);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      font-size: 12px;
-      color: var(--song-ink-muted);
+      gap: 2px;
+      font-size: var(--glass-fs-sm);
+      line-height: var(--glass-lh-tight);
+      color: var(--glass-text-muted);
       cursor: pointer;
+      border-radius: var(--glass-radius-pill);
+      transition: color var(--glass-duration-fast) var(--glass-ease),
+                  transform var(--glass-duration-press) var(--glass-motion-spring);
 
-      /* 选中态圆形色块：淡青瓷底承托图标，缓慢淡入 */
+      &:active {
+        transform: scale(0.96);
+      }
+
       .mall-tab-icon-wrap {
         position: relative;
         display: flex;
         align-items: center;
         justify-content: center;
-        width: 38px;
-        height: 38px;
-        margin-bottom: -2px;
-
-        &::before {
-          content: '';
-          position: absolute;
-          inset: 0;
-          border-radius: 50%;
-          background: rgba(117, 140, 130, 0.16);
-          opacity: 0;
-          transform: scale(0.72);
-          transition: opacity 0.3s var(--song-ease),
-                      transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-        }
+        width: 28px;
+        height: 24px;
 
         .mall-tabbar-icon {
           position: relative;
           z-index: 1;
           width: 24px;
           height: 24px;
+          color: var(--glass-text-muted);
+          transition: color var(--glass-duration-fast) var(--glass-ease);
         }
 
-        &.is-active::before {
-          opacity: 1;
-          transform: scale(1);
+        /* 旧圆形色块停用，选中态由 .mall-tab-dock-indicator 承担 */
+        &::before {
+          content: none;
         }
       }
 
       &.is-active {
-        color: var(--song-brand-celadon-deep);
+        color: var(--glass-text);
+        font-weight: 600;
+
+        .mall-tabbar-icon {
+          color: var(--glass-brand-deep);
+          transform: translateY(-2px);
+          transition: transform var(--glass-duration) var(--glass-motion-spring),
+                      color var(--glass-duration-fast) var(--glass-ease);
+        }
       }
     }
   }
 
-  /* 局部覆盖 Element Plus 控件尺寸，使其更适合移动端，不影响管理端 */
-  .el-button {
-    min-height: 34px;
+  /* ---- §3.3 L2 弱玻璃卡片 ---- */
+  .glass-card,
+  .song-card,
+  .block,
+  .as-block,
+  .od-block,
+  .ae-block {
+    background-color: var(--glass-regular-bg);
+    background-image: var(--glass-specular);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--glass-radius-md);
+    box-shadow: var(--glass-shadow-sm), var(--glass-edge-highlight);
+    padding: var(--glass-space-4);
+    box-sizing: border-box;
+    color: var(--glass-text);
   }
 
-  .el-input__inner,
-  .el-select__wrapper {
-    min-height: 34px;
+  /* 移动端默认无模糊半透明实底 + 高光描边，桌面预览开启 L2 弱模糊（§7.3） */
+  @media (max-width: 480px), (hover: none) {
+    .glass-card,
+    .song-card,
+    .block,
+    .as-block,
+    .od-block,
+    .ae-block {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
   }
 
-  /* 局部覆盖 Element Plus 视觉：收敛到 AQUA 夏日冰透体系（禁默认蓝） */
+  @media (min-width: 481px) and (hover: hover) {
+    .glass-card,
+    .song-card,
+    .block,
+    .as-block,
+    .od-block,
+    .ae-block {
+      -webkit-backdrop-filter: blur(var(--glass-blur-sm)) saturate(var(--glass-saturate));
+      backdrop-filter: blur(var(--glass-blur-sm)) saturate(var(--glass-saturate));
+    }
+  }
+
+  /* ---- §3.3 L3 实底可读性岛：正文/表单/价格/参数禁模糊 ---- */
+  .glass-readability-island {
+    background-color: var(--glass-surface-solid);
+    border-radius: var(--glass-radius-sm);
+    color: var(--glass-text);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  /* ---- §3.5 胶囊主按钮（含 .song-btn-primary 兼容映射） ---- */
+  .glass-btn-primary,
+  .song-btn-primary,
   .el-button--primary {
-    @include song-btn-primary;
-    min-height: 34px;
-    border-radius: var(--song-radius-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--glass-space-2);
+    height: var(--glass-touch-min);
+    min-height: var(--glass-touch-min);
+    min-width: var(--glass-touch-min);
+    padding: 0 var(--glass-space-5);
+    border-radius: var(--glass-radius-pill);
+    background-color: var(--glass-tinted-deep-bg);
+    background-image: var(--glass-specular), var(--glass-tex-sheen);
+    background-size: 100% 100%, 220% 100%;
+    background-position: 0 0, 120% 0;
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow-sm), var(--glass-edge-highlight);
+    color: var(--glass-text-on-brand);
+    font-family: var(--glass-font-sans);
+    font-size: var(--glass-fs-md);
+    font-weight: 600;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: transform var(--glass-duration-press) var(--glass-motion-spring),
+                box-shadow var(--glass-duration-fast) var(--glass-ease),
+                background-position var(--glass-motion-sheen) var(--glass-ease);
 
     &:hover,
     &:focus {
-      background-image: var(--aqua-tex-ice);
-      background-color: var(--aqua-primary-deep);
-      color: #FFFFFF;
+      background-color: var(--glass-tinted-deep-bg);
+      color: var(--glass-text-on-brand);
+      border-color: var(--glass-border);
+    }
+
+    &:active {
+      transform: scale(0.96);
+      background-position: 0 0, -120% 0;
+    }
+
+    &.is-disabled,
+    &:disabled {
+      opacity: 0.45;
+      filter: grayscale(0.2);
+      box-shadow: none;
+      transform: none;
     }
   }
 
-  .el-input__wrapper {
-    border: 1px solid var(--aqua-border);
-    background: var(--aqua-bg-region);
+  /* ---- §3.5 价格胶囊：Clear Glass 外框 + 内部实底价格数字 ---- */
+  .glass-price-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--glass-space-2);
+    padding: var(--glass-space-1) var(--glass-space-3);
+    border-radius: var(--glass-radius-pill);
+    background: var(--glass-clear-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-edge-highlight);
+    -webkit-backdrop-filter: blur(var(--glass-blur-md)) saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur-md)) saturate(var(--glass-saturate));
+
+    .glass-price-value,
+    .price {
+      display: inline-block;
+      padding: 0 var(--glass-space-2);
+      border-radius: var(--glass-radius-xs);
+      background: var(--glass-surface-solid-strong);
+      color: var(--glass-price);
+      font-family: var(--glass-font-display);
+      font-size: var(--glass-fs-xl);
+      font-weight: 700;
+      line-height: var(--glass-lh-tight);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  /* ---- §3.6 表单输入：全实底 L3 ---- */
+  .el-input__wrapper,
+  .el-textarea__inner,
+  .el-select__wrapper {
+    background-color: var(--glass-surface-solid-strong);
+    border: 1px solid var(--glass-border-strong);
+    border-radius: var(--glass-radius-sm);
     box-shadow: none;
-    border-radius: var(--aqua-radius-sm);
+    min-height: var(--glass-touch-min);
+    color: var(--glass-text);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    transition: border-color var(--glass-duration-fast) var(--glass-ease),
+                box-shadow var(--glass-duration-fast) var(--glass-ease);
 
     &:hover,
-    &.is-focus {
-      border-color: var(--aqua-primary);
-      box-shadow: 0 0 0 2px rgba(104, 184, 200, 0.16);
+    &.is-focus,
+    &:focus {
+      border-color: var(--glass-brand);
+      box-shadow: 0 0 0 3px rgba(104, 184, 200, 0.20);
     }
   }
 
-  /* 空状态：替换 Element Plus 默认插画为 AQUA 冰晶水滴（纯 CSS/SVG，无外部图片） */
-  .el-empty__image {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  .el-input__inner {
+    min-height: 42px;
+    color: var(--glass-text);
+  }
 
-    img {
-      display: none;
+  .el-form-item__error,
+  .el-form-item__label {
+    color: var(--glass-text-secondary);
+  }
+
+  .el-form-item__error,
+  .el-form-item.is-error .el-input__wrapper,
+  .el-form-item.is-error .el-textarea__inner {
+    color: var(--glass-danger);
+    border-color: var(--glass-danger);
+  }
+
+  .el-input-number {
+    min-height: var(--glass-touch-min);
+
+    .el-input-number__decrease,
+    .el-input-number__increase {
+      width: var(--glass-touch-min);
+      height: var(--glass-touch-min);
+      background: var(--glass-surface-solid-strong);
+      color: var(--glass-text);
+    }
+  }
+
+  /* ---- §3.9 弹窗 / Toast / 标签 / 开关 / 链接 ---- */
+  .el-dialog,
+  .el-message-box {
+    border-radius: var(--glass-radius-lg);
+    background-color: var(--glass-regular-bg);
+    background-image: var(--glass-specular);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow-lg), var(--glass-edge-highlight);
+    -webkit-backdrop-filter: blur(var(--glass-blur-lg)) saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur-lg)) saturate(var(--glass-saturate));
+
+    .el-dialog__body,
+    .el-message-box__content {
+      background-color: var(--glass-surface-solid-strong);
+      border-radius: var(--glass-radius-sm);
+      color: var(--glass-text);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
     }
 
-    &::before {
-      content: '';
-      display: block;
-      width: 100%;
-      height: 100%;
-      min-height: 60px;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%2368B8C8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M50 12C50 12 30 40 30 55a20 20 0 0 0 40 0C70 40 50 12 50 12Z' opacity='.9'/%3E%3Cpath d='M50 44v22M38 50l24 14M62 50 38 64' opacity='.55'/%3E%3Cpath d='M32 82c6 4 12 4 18 0s12-4 18 0' opacity='.4'/%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: center;
-      background-size: contain;
+    .el-dialog__headerbtn {
+      width: var(--glass-touch-min);
+      height: var(--glass-touch-min);
+    }
+  }
+
+  .el-overlay {
+    -webkit-backdrop-filter: blur(var(--glass-blur-xs));
+    backdrop-filter: blur(var(--glass-blur-xs));
+  }
+
+  .el-message {
+    min-height: var(--glass-touch-min);
+    padding: var(--glass-space-2) var(--glass-space-5);
+    border-radius: var(--glass-radius-pill);
+    background-color: var(--glass-tinted-deep-bg);
+    background-image: var(--glass-specular);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow-lg), var(--glass-edge-highlight);
+    color: var(--glass-text-on-brand);
+    font-size: var(--glass-fs-base);
+    -webkit-backdrop-filter: blur(var(--glass-blur-md)) saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur-md)) saturate(var(--glass-saturate));
+
+    .el-message__content {
+      color: var(--glass-text-on-brand);
+    }
+
+    &.el-message--success .el-message__icon,
+    &.el-message--error .el-message__icon,
+    &.el-message--warning .el-message__icon {
+      color: var(--glass-text-on-brand);
+    }
+  }
+
+  .el-tag,
+  .song-tag {
+    border-radius: var(--glass-radius-pill);
+    background: var(--glass-tag-neutral-bg);
+    border: 1px solid var(--glass-border);
+    color: var(--glass-text-secondary);
+    font-size: var(--glass-fs-xs);
+
+    &.el-tag--success { background: var(--glass-tag-success-bg); color: var(--glass-success); }
+    &.el-tag--warning { background: var(--glass-tag-neutral-bg); color: var(--glass-warning); }
+    &.el-tag--danger { background: var(--glass-danger-bg); color: var(--glass-danger); }
+    &.el-tag--info { background: var(--glass-tag-neutral-bg); color: var(--glass-text-muted); }
+  }
+
+  .el-switch.is-checked .el-switch__core {
+    background-color: var(--glass-brand);
+    border-color: var(--glass-brand);
+  }
+
+  .el-button--warning {
+    background-color: var(--glass-tinted-bg);
+    border-color: var(--glass-border);
+    color: var(--glass-brand-deep);
+  }
+
+  .el-button--danger {
+    background-color: var(--glass-danger-bg);
+    border-color: var(--glass-border);
+    color: var(--glass-danger);
+  }
+
+  .el-link,
+  a {
+    color: var(--glass-brand-deep);
+  }
+
+  .song-btn-bronze {
+    background-color: var(--glass-tinted-bg);
+    border-color: var(--glass-border);
+    color: var(--glass-brand-deep);
+    border-radius: var(--glass-radius-pill);
+  }
+
+  /* ---- §3.11 空态：冰晶水滴 Clear Glass 圆形光晕底座 ---- */
+  .el-empty {
+    .el-empty__image {
+      width: 80px;
+      height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: var(--glass-clear-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-edge-highlight);
+
+      img { display: none; }
+
+      &::before {
+        content: '';
+        display: block;
+        width: 48px;
+        height: 48px;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%2368B8C8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M50 12C50 12 30 40 30 55a20 20 0 0 0 40 0C70 40 50 12 50 12Z' opacity='.9'/%3E%3Cpath d='M50 44v22M38 50l24 14M62 50 38 64' opacity='.55'/%3E%3Cpath d='M32 82c6 4 12 4 18 0s12-4 18 0' opacity='.4'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: center;
+        background-size: contain;
+      }
+    }
+
+    .el-empty__description,
+    .el-empty__description p {
+      color: var(--glass-text-secondary);
+      font-size: var(--glass-fs-base);
+    }
+  }
+
+  /* ---- §3.12 骨架屏：L3 实底浅色 + 斜向微光扫过 ---- */
+  .el-skeleton {
+    .el-skeleton__item,
+    .el-skeleton__text,
+    .el-skeleton__p,
+    .el-skeleton__img {
+      background: var(--glass-surface-solid);
+      border-radius: var(--glass-radius-sm);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      position: relative;
+      overflow: hidden;
+
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-image: var(--glass-tex-sheen);
+        background-size: 200% 100%;
+        animation: glass-skeleton-sheen 1.4s linear infinite;
+        pointer-events: none;
+      }
+    }
+  }
+
+  /* ---- 通用标题/正文色兜底，保持旧页面在阶段 A 可读 ---- */
+  .song-title,
+  .song-serif {
+    color: var(--glass-brand-deep);
+    font-family: var(--glass-font-display);
+    letter-spacing: var(--glass-ls-wide);
+  }
+
+  .song-price,
+  .goods-price,
+  .cart-price,
+  .item-price,
+  .order-amount,
+  .od-amount,
+  .total {
+    color: var(--glass-price);
+    font-family: var(--glass-font-display);
+    font-weight: 700;
+  }
+
+  .song-goods-media,
+  .goods-img,
+  .cart-img,
+  .item-img,
+  .od-item-img,
+  .detail-img {
+    background: var(--glass-product-bg);
+    border-radius: var(--glass-radius-sm);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  /* 固定结算条与浮动 Dock 共存（§3.2 可读性兜底） */
+  .cart-footer {
+    bottom: calc(94px + env(safe-area-inset-bottom));
+  }
+}
+
+@keyframes glass-skeleton-sheen {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+/* -----------------------------------------------------------------------------
+ * 降级：不支持 backdrop-filter 或 data-perf="lite" → 全量实底 + 保留高光圆角
+ * -------------------------------------------------------------------------- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .mall-h5 {
+    .mall-navbar,
+    .mall-tabbar,
+    .mall-tab-dock-indicator,
+    .glass-card,
+    .song-card,
+    .block,
+    .as-block,
+    .od-block,
+    .ae-block,
+    .glass-price-pill,
+    .el-dialog,
+    .el-message-box,
+    .el-message {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      background: var(--glass-surface-solid);
+      background-image: var(--glass-specular);
+    }
+
+    .mall-tab-dock-indicator,
+    .glass-price-pill {
+      background: var(--glass-surface-solid);
+    }
+  }
+}
+
+.mall-h5[data-perf='lite'] {
+  .mall-navbar,
+  .mall-tabbar {
+    -webkit-backdrop-filter: blur(var(--glass-blur-md)) saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur-md)) saturate(var(--glass-saturate));
+  }
+
+  .mall-tab-dock-indicator,
+  .glass-card,
+  .song-card,
+  .block,
+  .as-block,
+  .od-block,
+  .ae-block,
+  .glass-price-pill,
+  .el-dialog,
+  .el-message-box,
+  .el-message {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--glass-surface-solid);
+    background-image: var(--glass-specular);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .mall-h5 {
+    .mall-navbar,
+    .mall-tabbar,
+    .mall-tab-dock-indicator,
+    .glass-card,
+    .song-card,
+    .block,
+    .as-block,
+    .od-block,
+    .ae-block,
+    .glass-price-pill,
+    .el-dialog,
+    .el-message-box,
+    .el-message {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      background: var(--glass-surface-solid);
+      background-image: var(--glass-specular);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mall-h5 {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 120ms !important;
+      transition-duration: 120ms !important;
+      transition-timing-function: linear !important;
+    }
+
+    .el-skeleton .el-skeleton__item::after,
+    .el-skeleton .el-skeleton__text::after,
+    .el-skeleton .el-skeleton__p::after,
+    .el-skeleton .el-skeleton__img::after {
+      animation: none;
+    }
+
+    .mall-tabbar .mall-tab-dock-indicator {
+      transition: none;
     }
   }
 }

@@ -2,42 +2,45 @@
   <div class="detail-page">
     <el-skeleton v-if="loading" :rows="8" animated />
     <template v-else-if="product">
-      <!-- 冰透大图：浅冰蓝衬底 + 留白，突出商品本身 -->
-      <div class="song-hero detail-hero">
+      <!-- 主图容器 L3 实底，禁任何模糊与半透明遮罩 -->
+      <div class="detail-hero">
         <el-image class="detail-img" :src="product.image || defaultImg" fit="contain">
           <template #error><AquaImageEmpty text="暂无图片" /></template>
         </el-image>
       </div>
-      <div class="detail-name song-serif">{{ product.productName }}</div>
-      <div v-if="product.subTitle" class="detail-sub">{{ product.subTitle }}</div>
-      <div class="detail-price song-price">¥{{ product.price }}</div>
-      <div class="detail-stock">
-        <el-tag v-if="stock > 0" type="success" size="small">剩余库存 {{ stock }}</el-tag>
-        <el-tag v-else type="info" size="small">已售罄</el-tag>
+      <div class="detail-info glass-readability-island">
+        <div class="detail-name">{{ product.productName }}</div>
+        <div v-if="product.subTitle" class="detail-sub">{{ product.subTitle }}</div>
+        <div class="detail-price">¥{{ product.price }}</div>
+        <div class="detail-stock">
+          <el-tag v-if="stock > 0" type="success" size="small">剩余库存 {{ stock }}</el-tag>
+          <el-tag v-else type="info" size="small">已售罄</el-tag>
+        </div>
       </div>
 
       <!-- 商品参数：沿用现有 subTitle / description 字段承载，不新增后端字段 -->
-      <div class="detail-desc-title song-title">商品参数</div>
-      <div class="spec-list song-card">
-        <div class="spec-row">
-          <span class="spec-label song-serif">颜色 / 材质</span>
-          <span class="spec-value">{{ product.subTitle || '—' }}</span>
-        </div>
-        <div class="spec-row">
-          <span class="spec-label song-serif">规格 / 产地</span>
-          <span class="spec-value">{{ product.description || '—' }}</span>
+      <div class="detail-desc-title">商品参数</div>
+      <div class="spec-list glass-card">
+        <div class="spec-list-inner glass-readability-island">
+          <div class="spec-row">
+            <span class="spec-label">颜色 / 材质</span>
+            <span class="spec-value">{{ product.subTitle || '—' }}</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">规格 / 产地</span>
+            <span class="spec-value">{{ product.description || '—' }}</span>
+          </div>
         </div>
       </div>
 
-
-      <div class="detail-actions">
-        <div class="qty-row">
+      <div class="detail-actions glass-card">
+        <div class="qty-row glass-readability-island">
           <span>数量</span>
           <el-input-number v-model="quantity" :min="1" :max="Math.max(stock, 1)" :disabled="stock === 0" size="small" />
         </div>
         <div class="btn-row">
-          <el-button type="warning" :disabled="stock === 0" @click="addCart">加入购物车</el-button>
-          <el-button type="primary" :disabled="stock === 0" @click="buyNow">立即购买</el-button>
+          <el-button class="btn-cart" type="warning" :disabled="stock === 0" @click="addCart">加入购物车</el-button>
+          <el-button class="btn-buy" type="primary" :disabled="stock === 0" @click="buyNow">立即购买</el-button>
         </div>
       </div>
     </template>
@@ -77,8 +80,8 @@ function load() {
 
 function addCart() {
   if (!product.value) return
-  addToCart(product.value, quantity.value)
-  ElMessage.success('已加入购物车')
+  addToCart(product.value, quantity.value).then(() => ElMessage.success('已加入购物车'))
+    .catch(() => ElMessage.error('加入购物车失败'))
 }
 
 function buyNow() {
@@ -87,32 +90,118 @@ function buyNow() {
     return
   }
   addToCart(product.value, quantity.value)
-  router.push('/m/checkout')
+    .then(() => router.push('/m/checkout'))
+    .catch(() => ElMessage.error('加入购物车失败'))
 }
 
 onMounted(load)
 </script>
 
 <style scoped>
-.detail-page { padding: var(--song-space-1); }
-.detail-hero { padding: var(--song-space-4); }
-.detail-img { width: 100%; height: 240px; object-fit: s; border-radius: var(--song-radius-sm); }
-.detail-name { font-size: var(--song-fs-xl); color: var(--song-ink-dai); font-weight: 600; margin-top: var(--song-space-3); }
-.detail-sub { font-size: var(--song-fs-base); color: var(--song-ink-muted); margin-top: var(--song-space-1); }
-.detail-price { font-size: var(--song-fs-2xl); margin-top: var(--song-space-2); }
-.detail-stock { margin-top: var(--song-space-1); }
-.detail-desc-title { font-size: var(--song-fs-lg); margin: var(--song-space-4) 0 var(--song-space-2); }
+.detail-page { padding: var(--glass-space-1); }
 
-/* 商品参数：标题标签 + 无衬线值，细线分隔 */
-.spec-list { padding: var(--song-space-2) var(--song-space-4); }
-.spec-row { display: flex; align-items: baseline; gap: var(--song-space-3); padding: var(--song-space-2) 0; }
-.spec-row + .spec-row { border-top: 1px solid var(--song-divider); }
-.spec-label { flex: 0 0 96px; font-size: var(--song-fs-base); color: var(--song-ink-dai); }
-.spec-value { flex: 1; font-family: var(--song-font-sans); font-size: var(--song-fs-base); color: var(--song-ink-soft); line-height: var(--song-lh-base); word-break: break-all }
+/* 主图：Tinted Glass 边框 + L3 实底，完全无 backdrop-filter / 半透明遮罩 */
+.detail-hero {
+  padding: var(--glass-space-3);
+  border-radius: var(--glass-radius-lg);
+  background-color: var(--glass-tinted-bg);
+  background-image: var(--glass-specular), var(--glass-tex-lens);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow-sm), var(--glass-edge-highlight);
+}
+.detail-img {
+  width: 100%;
+  height: 240px;
+  object-fit: contain;
+  border-radius: var(--glass-radius-sm);
+  background-color: var(--glass-product-bg);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
 
-.detail-desc { font-size: var(--song-fs-base); color: var(--song-ink-soft); line-height: var(--song-lh-base); padding: var(--song-space-3); border-radius: var(--song-radius-md); }
-.detail-actions { margin-top: var(--song-space-5); background: var(--song-bg-paper); padding: var(--song-space-3); border-radius: var(--song-radius-md); }
-.qty-row { display: flex; align-items: center; justify-content: space-between; }
-.btn-row { display: flex; gap: var(--song-space-3); margin-top: var(--song-space-4); }
-.btn-row .el-button { flex: 1; }
+/* 商品标题/价格：L3 实底可读性岛 */
+.detail-info { margin-top: var(--glass-space-3); padding: var(--glass-space-3); }
+.detail-name {
+  font-family: var(--glass-font-display);
+  font-size: var(--glass-fs-xl);
+  letter-spacing: var(--glass-ls-wide);
+  color: var(--glass-brand-deep);
+  font-weight: 600;
+}
+.detail-sub { font-size: var(--glass-fs-base); color: var(--glass-text-secondary); margin-top: var(--glass-space-1); }
+.detail-price {
+  font-family: var(--glass-font-display);
+  font-size: var(--glass-fs-2xl);
+  font-weight: 700;
+  color: var(--glass-price);
+  margin-top: var(--glass-space-2);
+}
+.detail-stock { margin-top: var(--glass-space-1); }
+
+.detail-desc-title {
+  font-family: var(--glass-font-display);
+  font-size: var(--glass-fs-lg);
+  letter-spacing: var(--glass-ls-wide);
+  color: var(--glass-brand-deep);
+  margin: var(--glass-space-4) 0 var(--glass-space-2);
+}
+
+/* 商品参数：弱玻璃外框 + 实底行 */
+.spec-list { padding: var(--glass-space-2); }
+.spec-list-inner { padding: var(--glass-space-1) var(--glass-space-3); }
+.spec-row { display: flex; align-items: baseline; gap: var(--glass-space-3); padding: var(--glass-space-2) 0; }
+.spec-row + .spec-row { border-top: 1px solid var(--glass-border-strong); }
+.spec-label { flex: 0 0 96px; font-size: var(--glass-fs-base); color: var(--glass-brand-deep); }
+.spec-value { flex: 1; font-family: var(--glass-font-sans); font-size: var(--glass-fs-base); color: var(--glass-text-secondary); line-height: var(--glass-lh-base); word-break: break-all; }
+
+/* 数量与操作区：弱玻璃卡 + 实底步进器行 + 双胶囊主按钮 */
+.detail-actions { margin-top: var(--glass-space-5); padding: var(--glass-space-3); }
+.qty-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--glass-touch-min);
+  padding: var(--glass-space-1) var(--glass-space-3);
+  color: var(--glass-text);
+}
+.qty-row :deep(.el-input-number) { min-height: var(--glass-touch-min); }
+.qty-row :deep(.el-input-number__decrease),
+.qty-row :deep(.el-input-number__increase) {
+  width: var(--glass-touch-min);
+  height: var(--glass-touch-min);
+  background: var(--glass-surface-solid-strong);
+  color: var(--glass-text);
+}
+.btn-row { display: flex; gap: var(--glass-space-3); margin-top: var(--glass-space-4); }
+.btn-row :deep(.el-button) {
+  flex: 1;
+  min-height: var(--glass-touch-min);
+  border-radius: var(--glass-radius-pill);
+  background-image: var(--glass-specular), var(--glass-tex-sheen);
+  background-size: 100% 100%, 220% 100%;
+  background-position: 0 0, 120% 0;
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow-sm), var(--glass-edge-highlight);
+  font-weight: 600;
+  transition: transform var(--glass-duration-press) var(--glass-motion-spring),
+              background-position var(--glass-motion-sheen) var(--glass-ease);
+}
+.btn-row :deep(.el-button:active:not(.is-disabled)) {
+  transform: scale(0.96);
+  background-position: 0 0, -120% 0;
+}
+.btn-row :deep(.btn-cart.el-button) {
+  background-color: var(--glass-tinted-bg);
+  color: var(--glass-brand-deep);
+}
+.btn-row :deep(.btn-buy.el-button) {
+  background-color: var(--glass-tinted-deep-bg);
+  color: var(--glass-text-on-brand);
+}
+.btn-row :deep(.el-button.is-disabled) {
+  opacity: 0.45;
+  filter: grayscale(0.2);
+  box-shadow: none;
+  transform: none;
+}
 </style>

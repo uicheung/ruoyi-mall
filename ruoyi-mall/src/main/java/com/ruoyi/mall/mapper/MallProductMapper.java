@@ -1,6 +1,8 @@
 package com.ruoyi.mall.mapper;
 
 import com.ruoyi.mall.domain.MallProduct;
+import org.apache.ibatis.annotations.Param;
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -14,6 +16,12 @@ public interface MallProductMapper
     List<MallProduct> selectOnSaleProductList(MallProduct product);
 
     MallProduct selectProductById(Long productId);
+
+    /** 商品详情缓存：按 ids 批量查未删除商品 */
+    List<MallProduct> selectByIds(@Param("ids") Collection<Long> ids);
+
+    /** 查上架未删除商品 id 列表，可按类目过滤 */
+    List<Long> selectOnSaleIdsByCategory(@Param("categoryId") Long categoryId);
 
     int insertProduct(MallProduct product);
 

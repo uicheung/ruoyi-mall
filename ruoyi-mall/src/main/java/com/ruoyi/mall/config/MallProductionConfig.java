@@ -1,6 +1,9 @@
 package com.ruoyi.mall.config;
 
 import com.ruoyi.mall.aftersale.MallAftersaleService;
+import com.ruoyi.mall.cache.MallProductCache;
+import com.ruoyi.mall.cache.MallProductCacheMetrics;
+import com.ruoyi.mall.cache.MallProductCacheProperties;
 import com.ruoyi.mall.cart.MallCartService;
 import com.ruoyi.mall.mapper.MallProductMapper;
 import com.ruoyi.mall.mapper.MallStockMapper;
@@ -15,9 +18,15 @@ import com.ruoyi.mall.repository.MemberRepository;
 import com.ruoyi.mall.repository.OrderRepository;
 import com.ruoyi.mall.repository.PaySwitchRepository;
 import com.ruoyi.mall.repository.StockRepository;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
+import java.util.concurrent.Executor;
+import java.util.concurrent.ThreadPoolExecutor;
 import java.util.function.LongSupplier;
 
 /**
@@ -71,14 +80,62 @@ public class MallProductionConfig
     @Bean
     public MallCartService mallCartService(CartRepository cartRepository,
                                            MallProductMapper productMapper,
-                                           MallStockMapper stockMapper)
+                                           MallProductCache productCache)
     {
-        return new MallCartService(cartRepository, productMapper, stockMapper);
+        return new MallCartService(cartRepository, productMapper, productCache);
     }
 
     @Bean
     public AutoReceiveJob autoReceiveJob(OrderRepository orderRepository)
     {
         return new AutoReceiveJob(orderRepository, clock);
+    }
+
+    @Bean
+    public MallProductCacheProperties mallProductCacheProperties()
+    {
+        return new MallProductCacheProperties();
+    }
+
+    @Bean
+    public MallProductCacheMetrics mallProductCacheMetrics()
+    {
+        return new MallProductCacheMetrics();
+    }
+
+    @Bean(name = "mallProductCacheRefreshExecutor")
+    public ThreadPoolTaskExecutor mallProductCacheRefreshExecutor()
+    {
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+        executor.setCorePoolSize(2);
+        executor.setMaxPoolSize(4);
+        executor.setQueueCapacity(1000);
+        executor.setThreadNamePrefix("mall-cache-refresh-");
+        executor.setRejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy());
+        executor.setWaitForTasksToCompleteOnShutdown(true);
+        return executor;
+    }
+
+    @Bean(name = "mallProductCacheDelayScheduler")
+    public ThreadPoolTaskScheduler mallProductCacheDelayScheduler()
+    {
+        ThreadPoolTaskScheduler scheduler = new ThreadPoolTaskScheduler();
+        scheduler.setPoolSize(1);
+        scheduler.setThreadNamePrefix("mall-cache-delay-");
+        scheduler.setWaitForTasksToCompleteOnShutdown(true);
+        return scheduler;
+    }
+
+    @Bean
+    public MallProductCache mallProductCache(StringRedisTemplate stringRedisTemplate,
+                                             MallProductMapper productMapper,
+                                             MallStockMapper stockMapper,
+                                             MallProductCacheProperties props,
+                                             MallProductCacheMetrics metrics,
+                                             @Qualifier("mallProductCacheRefreshExecutor") Executor refreshExecutor,
+                                             @Qualifier("mallProductCacheDelayScheduler") ThreadPoolTaskScheduler delayScheduler)
+    {
+        return new MallProductCache(stringRedisTemplate, productMapper, stockMapper, props, metrics,
+                refreshExecutor, delayScheduler);
     }
 }

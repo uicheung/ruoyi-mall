@@ -1,6 +1,7 @@
 package com.ruoyi.mall.repository.impl;
 
 import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.mall.cache.MallProductCache;
 import com.ruoyi.mall.common.MallConstants;
 import com.ruoyi.mall.domain.MallStock;
 import com.ruoyi.mall.domain.MallStockLog;
@@ -23,6 +24,9 @@ public class StockRepositoryImpl implements StockRepository
     @Autowired
     private MallStockLogMapper logMapper;
 
+    @Autowired(required = false)
+    private MallProductCache productCache;
+
     @Override
     public int quantityOf(long productId)
     {
@@ -40,6 +44,7 @@ public class StockRepositoryImpl implements StockRepository
             return 0; // 库存不足，不写流水
         }
         writeLog(productId, orderId, MallConstants.STOCK_CHANGE_DEDUCT, -qty, before, before - qty);
+        evictStockCache(productId);
         return affected;
     }
 
@@ -50,6 +55,7 @@ public class StockRepositoryImpl implements StockRepository
         int before = quantityOf(productId);
         stockMapper.refund(productId, qty);
         writeLog(productId, orderId, MallConstants.STOCK_CHANGE_REFUND, qty, before, before + qty);
+        evictStockCache(productId);
     }
 
     @Override
@@ -59,6 +65,7 @@ public class StockRepositoryImpl implements StockRepository
         int before = quantityOf(productId);
         stockMapper.adjust(productId, target);
         writeLog(productId, null, MallConstants.STOCK_CHANGE_ADJUST, target - before, before, target, remark);
+        evictStockCache(productId);
     }
 
     /** 库存行不存在时初始化为 0，保证 refund/adjust 可写 */
@@ -90,6 +97,11 @@ public class StockRepositoryImpl implements StockRepository
         log.setRemark(remark);
         log.setCreateBy(currentUser());
         logMapper.insertLog(log);
+    }
+
+    private void evictStockCache(long productId)
+    {
+        if (productCache != null) productCache.evictStock(productId);
     }
 
     private String currentUser()

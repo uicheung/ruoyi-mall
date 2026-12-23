@@ -1,26 +1,27 @@
 package com.ruoyi.mall.cart;
 
+import com.ruoyi.mall.cache.MallProductCache;
 import com.ruoyi.mall.common.MallException;
 import com.ruoyi.mall.common.MallStatusEnum;
 import com.ruoyi.mall.domain.MallCart;
 import com.ruoyi.mall.domain.MallProduct;
-import com.ruoyi.mall.domain.MallStock;
 import com.ruoyi.mall.mapper.MallProductMapper;
-import com.ruoyi.mall.mapper.MallStockMapper;
 import com.ruoyi.mall.repository.CartRepository;
 import com.ruoyi.mall.vo.CartVO;
+import com.ruoyi.mall.vo.ProductVO;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * 购物车核心业务规则。
  *
  * <p>memberId 一律由 Controller 从 MallMemberContext 获取并传入，所有读写以 memberId 强制隔离。
- * 商品名/单价/主图/库存不落库，列表查询时实时查 mall_product / mall_stock 投影，避免价格快照过期。</p>
+ * 商品名/单价/主图/库存不落库，列表查询经 MallProductCache 批量实时投影，避免价格快照过期与 N+1；
+ * 加购/改数量/合并链路仍以 DB 上架状态为权威。</p>
  */
 public class MallCartService
 {
@@ -31,35 +32,36 @@ public class MallCartService
 
     private final CartRepository cartRepo;
     private final MallProductMapper productMapper;
-    private final MallStockMapper stockMapper;
+    private final MallProductCache productCache;
 
     public MallCartService(CartRepository cartRepo,
                            MallProductMapper productMapper,
-                           MallStockMapper stockMapper)
+                           MallProductCache productCache)
     {
         this.cartRepo = cartRepo;
         this.productMapper = productMapper;
-        this.stockMapper = stockMapper;
+        this.productCache = productCache;
     }
 
-    /** 列表：按会员全部条目，商品信息实时投影 */
+    /** 列表：按会员全部条目，经商品详情缓存门面批量投影，消除 N+1 */
     public List<CartVO> list(long memberId)
     {
         List<MallCart> rows = cartRepo.selectByMemberId(memberId);
+        List<Long> ids = rows.stream().map(MallCart::getProductId).collect(Collectors.toList());
+        Map<Long, ProductVO> products = productCache.getBatch(ids);
         List<CartVO> result = new ArrayList<>();
         for (MallCart row : rows)
         {
-            MallProduct product = productMapper.selectProductById(row.getProductId());
-            if (product == null) continue; // 商品已物理删除则跳过
+            ProductVO p = products.get(row.getProductId());
+            if (p == null) continue; // 商品已物理删除则跳过
             CartVO vo = new CartVO();
             vo.setProductId(row.getProductId());
-            vo.setProductName(product.getProductName());
-            vo.setPrice(product.getPrice() == null ? BigDecimal.ZERO : product.getPrice());
-            vo.setImage(product.getImage());
+            vo.setProductName(p.getProductName());
+            vo.setPrice(p.getPrice());
+            vo.setImage(p.getImage());
             vo.setQuantity(row.getQuantity());
             vo.setSelected(!"0".equals(row.getSelected()));
-            MallStock stock = stockMapper.selectStockByProductId(row.getProductId());
-            vo.setStock(stock == null || stock.getQuantity() == null ? 0 : stock.getQuantity());
+            vo.setStock(p.getQuantity());
             result.add(vo);
         }
         return result;

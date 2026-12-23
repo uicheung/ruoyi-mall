@@ -1,6 +1,7 @@
 package com.ruoyi.mall.catalog;
 
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.mall.cache.MallProductCache;
 import com.ruoyi.mall.common.MallException;
 import com.ruoyi.mall.common.MallStatusEnum;
 import com.ruoyi.mall.domain.MallCategory;
@@ -16,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 商品/类目领域服务（BE-06）：类目 CRUD、引用拒删、商品上下架、仅上架可见、库存只读投影。
@@ -31,6 +33,9 @@ public class MallCatalogService
 
     @Autowired
     private MallStockMapper stockMapper;
+
+    @Autowired(required = false)
+    private MallProductCache productCache;
 
     // ===== 类目 =====
 
@@ -134,6 +139,19 @@ public class MallCatalogService
 
     public List<ProductVO> listOnSaleProducts(Long categoryId)
     {
+        if (productCache != null)
+        {
+            // 分页 SQL 由 PageHelper 拦截，结果 id 集合再经缓存批量拼装，消除逐条查库存的 N+1
+            List<Long> ids = productMapper.selectOnSaleIdsByCategory(categoryId);
+            Map<Long, ProductVO> loaded = productCache.getBatch(ids);
+            List<ProductVO> result = new ArrayList<>();
+            for (Long id : ids)
+            {
+                ProductVO vo = loaded.get(id);
+                if (vo != null && MallStatusEnum.Product.ON_SALE.equals(vo.getStatus())) result.add(vo);
+            }
+            return result;
+        }
         MallProduct query = new MallProduct();
         query.setCategoryId(categoryId);
         List<MallProduct> products = productMapper.selectOnSaleProductList(query);
@@ -142,9 +160,18 @@ public class MallCatalogService
         return result;
     }
 
-    /** 用户端详情：仅上架商品可见 */
+    /** 用户端详情：仅上架商品可见（走缓存门面，逻辑过期异步刷新） */
     public ProductVO getOnSaleProduct(Long productId)
     {
+        if (productCache != null)
+        {
+            ProductVO vo = productCache.get(productId);
+            if (vo == null || !MallStatusEnum.Product.ON_SALE.equals(vo.getStatus()))
+            {
+                throw new MallException("商品不存在或已下架");
+            }
+            return vo;
+        }
         MallProduct p = productMapper.selectProductById(productId);
         if (p == null || !MallStatusEnum.Product.ON_SALE.equals(p.getStatus()))
         {
@@ -179,6 +206,12 @@ public class MallCatalogService
             stock.setProductId(product.getProductId());
             stock.setQuantity(0);
             stockMapper.insertStock(stock);
+            // 清掉可能存在的空值缓存与列表缓存
+            if (productCache != null)
+            {
+                productCache.evictProduct(product.getProductId());
+                productCache.evictStock(product.getProductId());
+            }
         }
         return rows;
     }
@@ -187,7 +220,9 @@ public class MallCatalogService
     {
         if (product.getProductId() == null) throw new MallException("商品ID不能为空");
         validateProduct(product);
-        return productMapper.updateProduct(product);
+        int rows = productMapper.updateProduct(product);
+        if (rows > 0 && productCache != null) productCache.evictProduct(product.getProductId());
+        return rows;
     }
 
     public int changeStatus(Long productId, String status)
@@ -196,7 +231,9 @@ public class MallCatalogService
         {
             throw new MallException("status 只能为 0 或 1");
         }
-        return productMapper.updateProductStatus(productId, status);
+        int rows = productMapper.updateProductStatus(productId, status);
+        if (rows > 0 && productCache != null) productCache.evictProduct(productId);
+        return rows;
     }
 
     private void validateProduct(MallProduct product)

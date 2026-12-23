@@ -36,11 +36,9 @@
             <el-button type="warning" class="glass-btn-secondary" @click="applyAftersale(o)">申请售后</el-button>
           </template>
           <template v-else-if="String(o.status) === '3'">
-            <el-tooltip content="已超出收货后售后申请时限" placement="top">
-              <span class="aftersale-disabled-wrap">
-                <el-button class="glass-btn-secondary" disabled aria-disabled="true">申请售后</el-button>
-              </span>
-            </el-tooltip>
+            <span class="aftersale-disabled-wrap" aria-disabled="true" @click="ElMessage.info('已超出收货后售后申请时限')">
+              <el-button class="glass-btn-secondary" disabled aria-disabled="true">申请售后</el-button>
+            </span>
           </template>
         </div>
       </div>

@@ -2,11 +2,9 @@
   <div class="address-page">
     <div class="page-head">
       <span class="page-title">收货地址</span>
-      <el-tooltip v-if="list.length >= MAX" content="已达地址数量上限（10 条）" placement="top">
-        <span class="add-disabled-wrap" aria-disabled="true">
-          <el-button class="add-btn glass-btn-primary" disabled>新增地址</el-button>
-        </span>
-      </el-tooltip>
+      <span v-if="list.length >= MAX" class="add-disabled-wrap" aria-disabled="true" @click="ElMessage.info('已达地址数量上限（10 条）')">
+        <el-button class="add-btn glass-btn-primary" disabled>新增地址</el-button>
+      </span>
       <el-button v-else class="add-btn glass-btn-primary" @click="goAdd">新增地址</el-button>
     </div>
 

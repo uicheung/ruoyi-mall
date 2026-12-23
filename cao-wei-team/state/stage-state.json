@@ -33,7 +33,7 @@
     "lastRecoveredAt": null,
     "recoveryHint": ""
   },
-  "nextAction": "设计+落地均已完成并交付；待用户真机视觉走查，确认是否 commit/push。",
+  "nextAction": "change 已归档；待用户真机视觉走查，确认是否 commit/push。",
   "activeWork": {
     "changeId": "h5-ios27-liquid-glass",
     "changeDir": "D:/CodeJava/ruoyi-vue-openspec/openspec/changes/h5-ios27-liquid-glass",
@@ -53,6 +53,12 @@
       "status": "completed",
       "epic": "RuoYi-Vue-t4q 及5子任务全closed",
       "note": "保守策略未commit/push；5项非阻塞建议见验收报告；真机视觉走查待用户确认"
+    },
+    "archive": {
+      "archiveId": "2026-12-23-h5-ios27-liquid-glass",
+      "archivedAt": "2026-12-23",
+      "skipSpecs": true,
+      "note": "纯视觉设计+落地，无业务 spec delta，--skip-specs 归档"
     }
   },
   "历史交付记录": "全部7阶段完成并交付。独立验收0阻断项：前端38调用↔后端39端点0缺失、生产版MyBatis+Redis真实落库、5项业务规则源码可追溯、mvn test 16/16全绿、build:prod通过（清Vite缓存后）。R-02售后my()忽略orderId已现场修复。风险R-01非事务补偿回滚、R-03双构造接受为迭代项，见reports/known-issues.md。运行前置：执行sql/mall_20261217.sql、配Redis、后端启动RuoYiApplication、前端npm run dev（用户端/m/*、管理端/mall/*）。",

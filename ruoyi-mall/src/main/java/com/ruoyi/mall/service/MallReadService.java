@@ -1,5 +1,6 @@
 package com.ruoyi.mall.service;
 
+import com.ruoyi.mall.cache.MallProductCache;
 import com.ruoyi.mall.common.MallException;
 import com.ruoyi.mall.common.MallStatusEnum;
 import com.ruoyi.mall.domain.*;
@@ -10,7 +11,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * 商城只读查询服务：订单/售后/会员/库存 DO→VO 投影。
@@ -26,6 +30,7 @@ public class MallReadService
     @Autowired private MallStockMapper stockMapper;
     @Autowired private MallStockLogMapper stockLogMapper;
     @Autowired private MallProductMapper productMapper;
+    @Autowired(required = false) private MallProductCache productCache;
     @Autowired(required = false) private com.ruoyi.system.service.ISysConfigService configService;
 
     /** 售后窗口配置键（小时） */
@@ -68,29 +73,65 @@ public class MallReadService
         vo.setReceiveTime(o.getReceiveTime());
         vo.setCreateTime(o.getCreateTime());
         List<OrderVO.ItemVO> items = new ArrayList<>();
-        for (MallOrderItem i : itemMapper.selectItemsByOrderId(o.getOrderId()))
+        List<MallOrderItem> orderItems = itemMapper.selectItemsByOrderId(o.getOrderId());
+        // 快照兜底：明细表 product_name/price 可能为空（下单快照未落库的历史脏数据），
+        // 主图又不在明细表，故统一按 productId 实时投影补全，保证列表/详情能正常展示。
+        // 优先走商品缓存批量接口，避免逐条查库产生 N+1；无 Spring/缓存 Bean 时回退逐条查询。
+        if (productCache != null)
         {
-            OrderVO.ItemVO iv = new OrderVO.ItemVO();
-            iv.setProductId(i.getProductId());
-            iv.setProductName(i.getProductName());
-            iv.setPrice(i.getPrice());
-            iv.setQuantity(i.getQuantity());
-            // 快照兜底：明细表 product_name/price 可能为空（下单快照未落库的历史脏数据），
-            // 主图又不在明细表，故统一按 productId 实时投影补全，保证列表/详情能正常展示
-            MallProduct p = productMapper.selectProductById(i.getProductId());
-            if (p != null)
+            Set<Long> ids = new LinkedHashSet<>();
+            for (MallOrderItem i : orderItems)
             {
-                if (iv.getProductName() == null || iv.getProductName().trim().isEmpty())
-                {
-                    iv.setProductName(p.getProductName());
-                }
-                if (iv.getPrice() == null || iv.getPrice().compareTo(java.math.BigDecimal.ZERO) == 0)
-                {
-                    iv.setPrice(p.getPrice());
-                }
-                iv.setImage(p.getImage());
+                if (i.getProductId() != null) ids.add(i.getProductId());
             }
-            items.add(iv);
+            Map<Long, ProductBaseVO> productMap = ids.isEmpty() ? null : productCache.getBaseBatch(ids);
+            for (MallOrderItem i : orderItems)
+            {
+                OrderVO.ItemVO iv = new OrderVO.ItemVO();
+                iv.setProductId(i.getProductId());
+                iv.setProductName(i.getProductName());
+                iv.setPrice(i.getPrice());
+                iv.setQuantity(i.getQuantity());
+                ProductBaseVO p = productMap == null ? null : productMap.get(i.getProductId());
+                if (p != null)
+                {
+                    if (iv.getProductName() == null || iv.getProductName().trim().isEmpty())
+                    {
+                        iv.setProductName(p.getProductName());
+                    }
+                    if (iv.getPrice() == null || iv.getPrice().compareTo(java.math.BigDecimal.ZERO) == 0)
+                    {
+                        iv.setPrice(p.getPrice());
+                    }
+                    iv.setImage(p.getImage());
+                }
+                items.add(iv);
+            }
+        }
+        else
+        {
+            for (MallOrderItem i : orderItems)
+            {
+                OrderVO.ItemVO iv = new OrderVO.ItemVO();
+                iv.setProductId(i.getProductId());
+                iv.setProductName(i.getProductName());
+                iv.setPrice(i.getPrice());
+                iv.setQuantity(i.getQuantity());
+                MallProduct p = productMapper.selectProductById(i.getProductId());
+                if (p != null)
+                {
+                    if (iv.getProductName() == null || iv.getProductName().trim().isEmpty())
+                    {
+                        iv.setProductName(p.getProductName());
+                    }
+                    if (iv.getPrice() == null || iv.getPrice().compareTo(java.math.BigDecimal.ZERO) == 0)
+                    {
+                        iv.setPrice(p.getPrice());
+                    }
+                    iv.setImage(p.getImage());
+                }
+                items.add(iv);
+            }
         }
         vo.setItems(items);
         // B5 窗口下发：时长读系统参数（默认1兜底），可申请=已完成且窗口内且无未删除售后单

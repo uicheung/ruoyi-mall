@@ -2,6 +2,7 @@ package com.ruoyi.mall.mapper;
 
 import com.ruoyi.mall.domain.MallStock;
 import org.apache.ibatis.annotations.Param;
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -10,6 +11,9 @@ import java.util.List;
 public interface MallStockMapper
 {
     MallStock selectStockByProductId(Long productId);
+
+    /** 按 product_id 批量查库存（ids 为空返回空集合） */
+    List<MallStock> selectStockByProductIds(@Param("ids") Collection<Long> ids);
 
     List<MallStock> selectStockList(MallStock stock);
 

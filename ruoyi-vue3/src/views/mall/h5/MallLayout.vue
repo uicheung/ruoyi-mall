@@ -93,6 +93,8 @@ const updateDockIndicator = () => {
 }
 
 onMounted(() => {
+  // Element Plus 弹窗/Toast teleport 到 body，用 body 标记让 H5 玻璃样式生效，离开 H5 即移除
+  document.body.classList.add('is-mall-h5')
   window.addEventListener('scroll', onWindowScroll, { passive: true })
   onWindowScroll()
   nextTick(updateDockIndicator)
@@ -108,6 +110,7 @@ watch(
 )
 
 onBeforeUnmount(() => {
+  document.body.classList.remove('is-mall-h5')
   window.removeEventListener('scroll', onWindowScroll)
   window.removeEventListener('resize', updateDockIndicator)
 })

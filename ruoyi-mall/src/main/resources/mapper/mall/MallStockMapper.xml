@@ -15,6 +15,21 @@
         from mall_stock where product_id = #{productId}
     </select>
 
+    <select id="selectStockByProductIds" resultMap="MallStockResult">
+        select stock_id, product_id, quantity, version, update_time
+        from mall_stock
+        <if test="ids != null and ids.size() > 0">
+            where product_id in
+            <foreach collection="ids" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+            order by product_id asc
+        </if>
+        <if test="ids == null or ids.size() == 0">
+            where 1 = 0
+        </if>
+    </select>
+
     <select id="selectStockList" parameterType="MallStock" resultMap="MallStockResult">
         select stock_id, product_id, quantity, version, update_time
         from mall_stock

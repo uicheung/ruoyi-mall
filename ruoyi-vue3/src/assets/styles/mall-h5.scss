@@ -712,3 +712,219 @@
     box-shadow: none;
   }
 }
+
+/* =============================================================================
+ * §3.9 H5 上下文弹窗 / Toast / Tooltip（body 级作用域）
+ * Element Plus 的 ElMessageBox / ElMessage / el-tooltip 默认 teleport 到 body，
+ * 不受 .glass-scope 约束；MallLayout 在挂载期为 body 添加 .is-mall-h5，
+ * 离开 H5 立即移除，因此管理端完全不受影响。
+ * ========================================================================== */
+body.is-mall-h5 {
+  --el-messagebox-width: min(320px, calc(100vw - 40px));
+  --el-dialog-width: min(360px, calc(100vw - 32px));
+
+  .el-overlay {
+    background-color: rgba(16, 38, 44, 0.36);
+    -webkit-backdrop-filter: blur(var(--glass-blur-xs));
+    backdrop-filter: blur(var(--glass-blur-xs));
+  }
+
+  /* 确认弹窗：Bottom Sheet 气质玻璃面板 + L3 实底内容区 */
+  .el-message-box,
+  .el-dialog {
+    padding: var(--glass-space-4);
+    border-radius: var(--glass-radius-lg);
+    background-color: var(--glass-regular-bg);
+    background-image: var(--glass-specular), var(--glass-tex-lens);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow-lg), var(--glass-edge-highlight);
+    -webkit-backdrop-filter: blur(var(--glass-blur-lg)) saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur-lg)) saturate(var(--glass-saturate));
+    overflow: hidden;
+    animation: glass-sheet-in var(--glass-duration-sheet) var(--glass-ease-spring);
+
+    .el-message-box__header,
+    .el-dialog__header {
+      padding: 0 0 var(--glass-space-3);
+      border-bottom: 1px solid var(--glass-border-strong);
+    }
+
+    .el-message-box__title,
+    .el-dialog__title {
+      color: var(--glass-text);
+      font-size: var(--glass-fs-md);
+      font-weight: 600;
+      line-height: var(--glass-lh-tight);
+      font-family: var(--glass-font-display);
+    }
+
+    .el-message-box__headerbtn,
+    .el-dialog__headerbtn {
+      top: -2px;
+      right: -2px;
+      width: var(--glass-touch-min);
+      height: var(--glass-touch-min);
+      border-radius: var(--glass-radius-pill);
+      background: var(--glass-clear-bg);
+      border: 1px solid var(--glass-border);
+      color: var(--glass-text-secondary);
+
+      .el-message-box__close,
+      .el-dialog__close {
+        color: var(--glass-text-secondary);
+        font-size: 18px;
+      }
+
+      &:hover,
+      &:focus {
+        background: var(--glass-tinted-bg);
+        color: var(--glass-text);
+      }
+    }
+
+    .el-message-box__content,
+    .el-dialog__body {
+      padding: var(--glass-space-4) var(--glass-space-3);
+      margin: 0;
+      border-radius: var(--glass-radius-sm);
+      background-color: var(--glass-surface-solid-strong);
+      color: var(--glass-text);
+      font-size: var(--glass-fs-base);
+      line-height: var(--glass-lh-base);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+
+      .el-message-box__message p {
+        margin: 0;
+        color: var(--glass-text);
+      }
+
+      .el-message-box__status {
+        display: none;
+      }
+    }
+
+    .el-message-box__btns,
+    .el-dialog__footer {
+      padding: var(--glass-space-3) 0 0;
+      display: flex;
+      gap: var(--glass-space-3);
+
+      .el-button {
+        flex: 1;
+        height: var(--glass-touch-min);
+        margin: 0;
+        border-radius: var(--glass-radius-pill);
+        font-size: var(--glass-fs-base);
+        font-weight: 600;
+        border: 1px solid var(--glass-border);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
+
+      .el-button--primary {
+        background: var(--glass-tinted-deep-bg);
+        background-image: var(--glass-specular), var(--glass-tex-sheen);
+        border-color: var(--glass-border);
+        box-shadow: var(--glass-shadow-sm), var(--glass-edge-highlight);
+        color: var(--glass-text-on-brand);
+
+        &:hover,
+        &:focus {
+          background: var(--glass-brand-deep);
+          color: var(--glass-text-on-brand);
+        }
+      }
+
+      .el-button:not(.el-button--primary) {
+        background: var(--glass-surface-solid);
+        color: var(--glass-text-secondary);
+
+        &:hover,
+        &:focus {
+          background: var(--glass-tinted-bg);
+          color: var(--glass-text);
+        }
+      }
+    }
+  }
+
+  /* Toast 胶囊：深色 Tinted Glass + 实色图标 */
+  .el-message {
+    min-height: var(--glass-touch-min);
+    max-width: calc(100vw - 32px);
+    padding: var(--glass-space-2) var(--glass-space-5);
+    border-radius: var(--glass-radius-pill);
+    background-color: var(--glass-tinted-deep-bg);
+    background-image: var(--glass-specular);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow-lg), var(--glass-edge-highlight);
+    -webkit-backdrop-filter: blur(var(--glass-blur-md)) saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur-md)) saturate(var(--glass-saturate));
+
+    .el-message__content,
+    .el-message__icon,
+    &.el-message--success .el-message__icon,
+    &.el-message--error .el-message__icon,
+    &.el-message--warning .el-message__icon,
+    &.el-message--info .el-message__icon {
+      color: var(--glass-text-on-brand);
+      font-size: var(--glass-fs-base);
+    }
+  }
+
+  /* 触屏 tooltip 玻璃胶囊（保留给仍使用 el-tooltip 的位置） */
+  .el-popper.is-light,
+  .el-popper.is-dark {
+    border-radius: var(--glass-radius-sm);
+    background-color: var(--glass-tinted-deep-bg);
+    background-image: var(--glass-specular);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow-md), var(--glass-edge-highlight);
+    color: var(--glass-text-on-brand);
+    -webkit-backdrop-filter: blur(var(--glass-blur-md)) saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur-md)) saturate(var(--glass-saturate));
+
+    &.el-popper__arrow::before {
+      background: var(--glass-tinted-deep-bg);
+      border-color: var(--glass-border);
+    }
+  }
+
+  .el-popper.is-light .el-popper__arrow::before,
+  .el-popper.is-dark .el-popper__arrow::before {
+    background: var(--glass-tinted-deep-bg);
+    border-color: var(--glass-border);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .el-message-box,
+    .el-dialog,
+    .el-message,
+    .el-popper.is-light,
+    .el-popper.is-dark {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      background: var(--glass-surface-solid);
+      background-image: var(--glass-specular);
+    }
+  }
+}
+
+@keyframes glass-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.is-mall-h5 .el-message-box,
+  body.is-mall-h5 .el-dialog {
+    animation: none;
+  }
+}

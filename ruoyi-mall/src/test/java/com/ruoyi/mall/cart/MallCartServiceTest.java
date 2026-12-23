@@ -1,13 +1,13 @@
 package com.ruoyi.mall.cart;
 
+import com.ruoyi.mall.cache.MallProductCache;
 import com.ruoyi.mall.common.MallException;
 import com.ruoyi.mall.domain.MallCart;
 import com.ruoyi.mall.domain.MallProduct;
-import com.ruoyi.mall.domain.MallStock;
 import com.ruoyi.mall.mapper.MallProductMapper;
-import com.ruoyi.mall.mapper.MallStockMapper;
 import com.ruoyi.mall.repository.CartRepository;
 import com.ruoyi.mall.vo.CartVO;
+import com.ruoyi.mall.vo.ProductVO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -20,6 +20,7 @@ import org.mockito.quality.Strictness;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -43,7 +44,7 @@ class MallCartServiceTest
 
     @Mock private CartRepository cartRepo;
     @Mock private MallProductMapper productMapper;
-    @Mock private MallStockMapper stockMapper;
+    @Mock private MallProductCache productCache;
 
     /** 内存仓储替身，避免逐个 stub Repository 行为 */
     private final List<MallCart> rows = new ArrayList<>();
@@ -100,7 +101,22 @@ class MallCartServiceTest
             return null;
         }).when(cartRepo).deleteByMemberId(anyLong());
 
-        service = new MallCartService(cartRepo, productMapper, stockMapper);
+        when(productCache.getBatch(any())).thenAnswer(inv -> {
+            Collection<Long> ids = inv.getArgument(0);
+            Map<Long, ProductVO> out = new HashMap<>();
+            for (Long id : ids)
+            {
+                ProductVO vo = new ProductVO();
+                vo.setProductId(id);
+                vo.setProductName("商品" + id);
+                vo.setPrice(new BigDecimal("12.50"));
+                vo.setQuantity(7);
+                out.put(id, vo);
+            }
+            return out;
+        });
+
+        service = new MallCartService(cartRepo, productMapper, productCache);
     }
 
     private MallCart find(long memberId, long productId)
@@ -161,11 +177,13 @@ class MallCartServiceTest
     @DisplayName("列表实时投影商品名/单价/主图/库存，不读本地快照")
     void listUsesLiveProductData()
     {
-        when(productMapper.selectProductById(PRODUCT)).thenReturn(onSaleProduct(PRODUCT, "新名称", "99.90"));
-        MallStock stock = new MallStock();
-        stock.setProductId(PRODUCT);
-        stock.setQuantity(7);
-        when(stockMapper.selectStockByProductId(PRODUCT)).thenReturn(stock);
+        ProductVO projected = new ProductVO();
+        projected.setProductId(PRODUCT);
+        projected.setProductName("新名称");
+        projected.setPrice(new BigDecimal("99.90"));
+        projected.setImage("/img/1.png");
+        projected.setQuantity(7);
+        doReturn(java.util.Collections.singletonMap(PRODUCT, projected)).when(productCache).getBatch(any());
 
         MallCart c = new MallCart();
         c.setMemberId(MEMBER_A);
@@ -175,6 +193,7 @@ class MallCartServiceTest
         rows.add(c);
 
         List<CartVO> list = service.list(MEMBER_A);
+        verify(productCache, times(1)).getBatch(any());
         assertEquals(1, list.size());
         CartVO vo = list.get(0);
         assertEquals("新名称", vo.getProductName());
